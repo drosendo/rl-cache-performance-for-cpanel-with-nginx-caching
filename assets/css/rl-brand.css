@@ -1,0 +1,434 @@
+/*
+ * RosendoLabs brand layer for RL Cache Performance.
+ * Load after assets/css/rlcp-admin.css, only on the plugin's settings page.
+ * Palette and fonts: RosendoLabs theme.json.
+ */
+@font-face {
+	font-family: "RL Archivo";
+	src: url("../fonts/archivo-variable-latin.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: "RL JetBrains Mono";
+	src: url("../fonts/jetbrains-mono-variable-latin.woff2") format("woff2");
+	font-weight: 100 800;
+	font-style: normal;
+	font-display: swap;
+}
+
+.rlcp-admin {
+	--rl-paper: #EDEAE3;
+	--rl-ink: #151611;
+	--rl-inksoft: #56534C;
+	--rl-line: #CAC7C0;
+	--rl-signal: #FF4E1C;
+	--rl-secondary: #C8C5B9;
+	--rl-primary: #151611;
+	--rl-primary-foreground: #EDEAE3;
+	--rl-accent: #FF4E1C;
+	--rl-agency: #2C4EB6;
+	--rl-direct: #2F5B48;
+	--rl-ring: #2C4EB6;
+
+	/* Supporting surfaces for the WordPress admin screen. */
+	--rl-surface: #FFFFFF;
+	--rl-surface-subtle: #F6F4EF;
+	--rl-success-bg: #EEF2F0;
+	--rl-success-border: #A9BDB3;
+	--rl-warning: #7A4F01;
+	--rl-warning-bg: #FCF3E6;
+	--rl-danger: #B32D2E;
+	--rl-danger-bg: #FCF0F1;
+
+	--rl-font-sans: "RL Archivo", Archivo, "Helvetica Neue", Helvetica, Arial, sans-serif;
+	--rl-font-mono: "RL JetBrains Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	--rl-radius: 2px;
+
+	/* Map the plugin's existing tokens. */
+	--rlcp-border: var(--rl-line);
+	--rlcp-muted: var(--rl-inksoft);
+	--rlcp-text: var(--rl-ink);
+	--rlcp-bg: var(--rl-surface);
+	--rlcp-subtle: var(--rl-surface-subtle);
+	--rlcp-blue: var(--rl-agency);
+	--rlcp-green: var(--rl-direct);
+	--rlcp-green-bg: var(--rl-success-bg);
+	--rlcp-amber: var(--rl-warning);
+	--rlcp-amber-bg: var(--rl-warning-bg);
+	--rlcp-red: var(--rl-danger);
+	--rlcp-red-bg: var(--rl-danger-bg);
+	--rlcp-radius: var(--rl-radius);
+}
+
+.rlcp-admin {
+	font-family: var(--rl-font-sans);
+	color: var(--rl-ink);
+}
+.rlcp-admin button,
+.rlcp-admin input,
+.rlcp-admin select,
+.rlcp-admin textarea {
+	font-family: var(--rl-font-sans);
+}
+.rlcp-admin a {
+	color: var(--rl-agency);
+}
+.rlcp-admin a:hover {
+	color: var(--rl-ink);
+}
+
+/* Header: dark brand panel. */
+.rlcp-admin .rlcp-admin__header {
+	background: var(--rl-ink);
+	color: var(--rl-paper);
+	border: 0;
+	border-bottom: 4px solid var(--rl-signal);
+	border-radius: var(--rl-radius);
+	padding: 24px 28px;
+	margin-bottom: 20px;
+	align-items: center;
+	box-sizing: border-box;
+}
+.rlcp-admin .rlcp-admin__brand {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0 0 18px;
+}
+.rlcp-admin .rlcp-admin__logo {
+	display: block;
+	width: 202px;
+	max-width: 100%;
+	height: auto;
+}
+.rlcp-admin h1.rlcp-admin__title {
+	color: var(--rl-paper);
+	font-family: var(--rl-font-sans);
+	font-size: 32px;
+	font-weight: 700;
+	letter-spacing: -0.025em;
+	line-height: 1.15;
+	margin: 0;
+	padding: 0;
+}
+.rlcp-admin .rlcp-admin__subtitle {
+	color: var(--rl-secondary);
+	font-size: 14px;
+	max-width: 62ch;
+}
+
+/* Pills */
+.rlcp-admin .rlcp-pill {
+	font-family: var(--rl-font-mono);
+	font-size: 11px;
+	font-weight: 500;
+	border-radius: 999px;
+}
+.rlcp-admin .rlcp-pill--ok {
+	border-color: var(--rl-success-border);
+}
+.rlcp-admin .rlcp-pill--warn {
+	border-color: #D9BF91;
+}
+.rlcp-admin .rlcp-pill--bad {
+	border-color: #E2B4B3;
+}
+.rlcp-admin .rlcp-pill--idle {
+	background: var(--rl-paper);
+	border-color: var(--rl-line);
+	color: var(--rl-inksoft);
+}
+
+/* Buttons */
+.rlcp-admin .button.rlcp-btn,
+.rlcp-admin .rlcp-seg,
+.rlcp-admin .rlcp-toggle-secret {
+	border-radius: var(--rl-radius);
+}
+.rlcp-admin .button.rlcp-btn:not(.rlcp-btn--primary) {
+	background: var(--rl-surface);
+	border-color: var(--rl-inksoft);
+	color: var(--rl-ink);
+	text-shadow: none;
+	box-shadow: none;
+}
+.rlcp-admin .button.rlcp-btn:not(.rlcp-btn--primary):hover {
+	background: var(--rl-paper);
+	border-color: var(--rl-ink);
+	color: var(--rl-ink);
+}
+.rlcp-admin .button.rlcp-btn--primary {
+	background: var(--rl-primary);
+	border-color: var(--rl-primary);
+	color: var(--rl-primary-foreground);
+	font-weight: 600;
+}
+.rlcp-admin .button.rlcp-btn--primary:hover,
+.rlcp-admin .button.rlcp-btn--primary:focus {
+	background: var(--rl-inksoft);
+	border-color: var(--rl-inksoft);
+	color: var(--rl-primary-foreground);
+}
+.rlcp-admin .rlcp-admin__header .button.rlcp-btn--primary {
+	background: var(--rl-signal);
+	border-color: var(--rl-signal);
+	color: var(--rl-ink);
+	min-height: 40px;
+	font-weight: 700;
+}
+.rlcp-admin .rlcp-admin__header .button.rlcp-btn--primary:hover,
+.rlcp-admin .rlcp-admin__header .button.rlcp-btn--primary:focus {
+	background: var(--rl-paper);
+	border-color: var(--rl-paper);
+	color: var(--rl-ink);
+}
+.rlcp-admin .rlcp-admin__header .rlcp-spinner {
+	border-color: rgba(21, 22, 17, 0.3);
+	border-top-color: var(--rl-ink);
+}
+.rlcp-admin .rlcp-spinner {
+	border-color: rgba(237, 234, 227, 0.4);
+	border-top-color: var(--rl-paper);
+}
+.rlcp-admin .rlcp-btn--secondary .rlcp-spinner {
+	border-color: var(--rl-line);
+	border-top-color: var(--rl-ink);
+}
+.rlcp-admin .rlcp-admin__header .rlcp-btn--primary .rlcp-spinner {
+	border-color: rgba(21, 22, 17, 0.3);
+	border-top-color: var(--rl-ink);
+}
+
+/* Tabs */
+.rlcp-admin .rlcp-tab {
+	border-radius: var(--rl-radius) var(--rl-radius) 0 0;
+	font-family: var(--rl-font-sans);
+	box-shadow: none;
+}
+.rlcp-admin .rlcp-tabs--page > .rlcp-tabs__list {
+	gap: 4px;
+}
+.rlcp-admin .rlcp-tabs--page > .rlcp-tabs__list .rlcp-tab[aria-selected="true"] {
+	background: var(--rl-surface);
+	border-color: var(--rl-line);
+	color: var(--rl-ink);
+	box-shadow: inset 0 3px 0 var(--rl-ink);
+}
+.rlcp-admin .rlcp-tabs--page > .rlcp-tab-panels {
+	padding-top: 18px;
+}
+.rlcp-admin .rlcp-tabs--inner .rlcp-tabs__list {
+	border-radius: var(--rl-radius);
+	background: var(--rl-paper);
+}
+.rlcp-admin .rlcp-tabs--inner .rlcp-tab {
+	border-radius: var(--rl-radius);
+}
+.rlcp-admin .rlcp-tabs--inner .rlcp-tab[aria-selected="true"] {
+	background: var(--rl-ink);
+	color: var(--rl-paper);
+	box-shadow: none;
+}
+
+/* Cards and labels */
+.rlcp-admin .rlcp-card {
+	box-shadow: none;
+}
+.rlcp-admin .rlcp-card__head,
+.rlcp-admin .rlcp-triggers__legend {
+	background: var(--rl-surface-subtle);
+}
+.rlcp-admin .rlcp-card__title,
+.rlcp-admin .rlcp-meta dt,
+.rlcp-admin .rlcp-tile__label,
+.rlcp-admin .rlcp-table th,
+.rlcp-admin .rlcp-triggers__legend {
+	font-family: var(--rl-font-mono);
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: 0.06em;
+}
+.rlcp-admin .rlcp-tile,
+.rlcp-admin .rlcp-trigger,
+.rlcp-admin .rlcp-triggers__grid {
+	background: var(--rl-surface);
+}
+.rlcp-admin .rlcp-tiles {
+	border-radius: var(--rl-radius);
+}
+.rlcp-admin .rlcp-trigger:hover {
+	background: var(--rl-surface-subtle);
+}
+.rlcp-admin .rlcp-trigger:has(input:checked) {
+	background: var(--rl-paper);
+}
+.rlcp-admin .rlcp-table td,
+.rlcp-admin .rlcp-step,
+.rlcp-admin .rlcp-card .form-table > tbody > tr + tr > th,
+.rlcp-admin .rlcp-card .form-table > tbody > tr + tr > td,
+.rlcp-admin .rlcp-triggers__legend {
+	border-bottom-color: var(--rl-line);
+}
+.rlcp-admin .rlcp-card .form-table > tbody > tr + tr > th,
+.rlcp-admin .rlcp-card .form-table > tbody > tr + tr > td {
+	border-top-color: var(--rl-line);
+}
+.rlcp-admin .rlcp-code,
+.rlcp-admin .rlcp-details__body {
+	font-family: var(--rl-font-mono);
+	border-radius: var(--rl-radius);
+	color: var(--rl-ink);
+}
+
+/* Status and notices */
+.rlcp-admin .rlcp-setup-done {
+	border-color: var(--rl-success-border);
+	color: var(--rl-direct);
+}
+.rlcp-admin .rlcp-step.is-done .rlcp-step__marker {
+	border-color: var(--rl-success-border);
+}
+.rlcp-admin .rlcp-onboarding {
+	background: var(--rl-paper);
+	border-color: var(--rl-line);
+	border-left: 4px solid var(--rl-signal);
+}
+.rlcp-admin .rlcp-onboarding__steps {
+	color: var(--rl-ink);
+}
+.rlcp-admin .notice {
+	border-radius: var(--rl-radius);
+}
+
+/* Forms */
+.rlcp-admin input[type="text"],
+.rlcp-admin input[type="password"],
+.rlcp-admin input[type="number"],
+.rlcp-admin input[type="url"],
+.rlcp-admin select,
+.rlcp-admin textarea {
+	border-color: var(--rl-inksoft);
+	border-radius: var(--rl-radius);
+	background-color: var(--rl-surface);
+	color: var(--rl-ink);
+}
+.rlcp-admin input[type="url"]:focus,
+.rlcp-admin select:focus,
+.rlcp-admin textarea:focus,
+.rlcp-admin input[type="text"]:focus,
+.rlcp-admin input[type="password"]:focus,
+.rlcp-admin input[type="number"]:focus {
+	border-color: var(--rl-ring);
+	box-shadow: 0 0 0 1px var(--rl-ring);
+}
+.rlcp-admin input[type="checkbox"]:checked,
+.rlcp-admin input[type="radio"]:checked {
+	background-color: var(--rl-ink);
+	border-color: var(--rl-ink);
+	color: var(--rl-paper);
+}
+.rlcp-admin .rlcp-toggle-secret {
+	background: var(--rl-surface);
+	border-color: var(--rl-inksoft);
+}
+.rlcp-admin .rlcp-segmented {
+	border-color: var(--rl-inksoft);
+	border-radius: var(--rl-radius);
+}
+.rlcp-admin .rlcp-seg {
+	background: var(--rl-surface);
+	color: var(--rl-ink);
+}
+.rlcp-admin .rlcp-seg:hover {
+	background: var(--rl-paper);
+}
+.rlcp-admin .rlcp-seg.is-active,
+.rlcp-admin .rlcp-seg.is-active:hover {
+	background: var(--rl-ink);
+	color: var(--rl-paper);
+}
+
+/* Badge and footer */
+.rlcp-admin .rlcp-admin__badge {
+	display: block;
+	width: auto;
+	height: 40px;
+	max-width: 100%;
+}
+.rlcp-admin .rlcp-admin__footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 12px 24px;
+	margin: 8px 0 24px;
+	padding: 18px 0 0;
+	border-top: 1px solid var(--rl-line);
+	color: var(--rl-inksoft);
+	font-size: 12px;
+}
+.rlcp-admin .rlcp-admin__footer a.rlcp-admin__badge-link {
+	display: inline-flex;
+	text-decoration: none;
+}
+.rlcp-admin .rlcp-admin__footer p {
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.6;
+}
+.rlcp-admin .rlcp-admin__footer a:not(.rlcp-admin__badge-link) {
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+/* Keyboard focus */
+.rlcp-admin a:focus-visible,
+.rlcp-admin button:focus-visible,
+.rlcp-admin input:focus-visible,
+.rlcp-admin select:focus-visible,
+.rlcp-admin textarea:focus-visible,
+.rlcp-admin summary:focus-visible,
+.rlcp-admin .rlcp-tab:focus-visible {
+	outline: 2px solid var(--rl-ring);
+	outline-offset: -3px;
+	border-radius: var(--rl-radius);
+}
+.rlcp-admin .rlcp-admin__header a:focus-visible,
+.rlcp-admin .rlcp-admin__header button:focus-visible {
+	outline-color: var(--rl-paper);
+	outline-offset: 2px;
+}
+.rlcp-admin .rlcp-tabs--inner .rlcp-tab[aria-selected="true"]:focus-visible {
+	outline-color: var(--rl-paper);
+}
+
+@media screen and (max-width: 782px) {
+	.rlcp-admin .rlcp-admin__header {
+		padding: 18px;
+		align-items: stretch;
+	}
+	.rlcp-admin h1.rlcp-admin__title {
+		font-size: 26px;
+	}
+	.rlcp-admin .rlcp-admin__header > div:first-child {
+		flex: 0 0 auto;
+	}
+	.rlcp-admin .rlcp-admin__header-status {
+		flex-wrap: wrap;
+		flex: 1 1 auto;
+	}
+	.rlcp-admin .rlcp-admin__brand {
+		margin-bottom: 14px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.rlcp-admin .rlcp-spinner {
+		animation-duration: 2s;
+	}
+	.rlcp-admin .rlcp-trigger,
+	.rlcp-admin .rlcp-details > summary::before {
+		transition: none;
+	}
+}

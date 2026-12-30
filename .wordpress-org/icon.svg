@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 1900 1900" width="256" height="256.0" role="img" aria-label="Rosendo LABS">
+
+  <title id="rl-title">Rosendo LABS</title>
+  <rect id="plate" width="1900" height="1900" fill="#151611" />
+  <g id="notation">
+  <path id="glyph01-R" fill="#EDEAE3" d="M382 700Q444 700 501.0 687.5Q558 675 601.5 646.5Q645 618 671.5 571.0Q698 524 698 454V452Q698 374 661.0 321.5Q624 269 560 238L723 0H456L324 200H274V0H40V700ZM274 367H375Q417 367 441.0 385.0Q465 403 465 435V437Q465 471 441.5 487.5Q418 504 376 504H274Z" transform="translate(169.00,1300.00) scale(1.000000,-1.000000)" />
+  <path id="glyph02-L" fill="#FF4E1C" d="M40 700H274V200H603V0H40Z" transform="translate(818.00,1300.00) scale(1.000000,-1.000000)" />
+  <path id="glyph01-period" fill="#FF4E1C" d="M25 116Q25 139 34.5 160.0Q44 181 60.0 197.0Q76 213 97.0 222.5Q118 232 141 232Q165 232 186.0 222.5Q207 213 222.5 197.5Q238 182 247.5 161.0Q257 140 257 116Q257 93 247.5 72.0Q238 51 222.0 35.0Q206 19 185.0 9.5Q164 0 141 0Q117 0 96.0 9.5Q75 19 59.5 34.5Q44 50 34.5 71.0Q25 92 25 116Z" transform="translate(1409.00,1300.00) scale(1.000000,-1.000000)" />
+  </g>
+</svg>
