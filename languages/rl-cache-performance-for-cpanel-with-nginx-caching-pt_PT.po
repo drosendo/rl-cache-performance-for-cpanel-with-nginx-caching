@@ -3,9 +3,10 @@
 # This file is distributed under the same license as the RL Cache Performance package.
 msgid ""
 msgstr ""
-"Project-Id-Version: RL Cache Performance for cPanel with NGINX Caching 1.0.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/rl-cache-performance-for-cpanel-with-nginx-caching\n"
-"POT-Creation-Date: 2026-12-30T15:38:22+00:00\n"
+"Project-Id-Version: RL Cache Performance for cPanel with NGINX Caching 1.0.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/rl-cache-"
+"performance-for-cpanel-with-nginx-caching\n"
+"POT-Creation-Date: 2026-12-30T16:39:22+00:00\n"
 "PO-Revision-Date: 2026-12-30 15:20+0000\n"
 "Last-Translator: RosendoLabs <hello@rosendolabs.com>\n"
 "Language-Team: Portuguese (Portugal)\n"
@@ -180,8 +181,7 @@ msgstr "Identificadores de estilos"
 msgid "Style URL Fragments"
 msgstr "Fragmentos de URL de estilos"
 
-#. translators: 1: number of selected trigger events, 2: total number of
-#. trigger events.
+#. translators: 1: number of selected trigger events, 2: total number of trigger events.
 #: includes/cache/class-rlcp-admin.php:417
 #: includes/cache/class-rlcp-admin.php:710
 #, php-format
@@ -210,25 +210,24 @@ msgstr "Ocultar segredo"
 msgid "Working…"
 msgstr "A trabalhar…"
 
-#. translators: 1: cPanel UAPI module name, 2: opening strong tag, 3: closing
-#. strong tag.
+#. translators: 1: cPanel UAPI module name, 2: opening strong tag, 3: closing strong tag.
 #: includes/cache/class-rlcp-admin.php:439
 #, php-format
 msgid ""
 "Credentials for the cPanel %1$s UAPI. That module only supports enable, "
-"disable, clear, and configuration reset — there is no status endpoint and no"
-" per-URL purge, so this screen tracks the state it applied itself. An API "
+"disable, clear, and configuration reset — there is no status endpoint and no "
+"per-URL purge, so this screen tracks the state it applied itself. An API "
 "token is preferred over a password. %2$sThese credentials are only needed "
-"for cache purges:%3$s Script defer, Delay scripts and Async CSS work without"
-" cPanel or NGINX."
+"for cache purges:%3$s Script defer, Delay scripts and Async CSS work without "
+"cPanel or NGINX."
 msgstr ""
 "Credenciais para a UAPI %1$s do cPanel. Esse módulo só suporta ativar, "
-"desativar, limpar e repor a configuração — não existe endpoint de estado nem"
-" purga por URL, por isso este ecrã apresenta o estado que a própria "
-"aplicação aplicou. É preferível um token da API a uma palavra-passe. "
-"%2$sEstas credenciais só são necessárias para purgas de cache:%3$s o "
-"adiamento de scripts, o atraso de scripts e o CSS assíncrono funcionam sem "
-"cPanel nem NGINX."
+"desativar, limpar e repor a configuração — não existe endpoint de estado nem "
+"purga por URL, por isso este ecrã apresenta o estado que a própria aplicação "
+"aplicou. É preferível um token da API a uma palavra-passe. %2$sEstas "
+"credenciais só são necessárias para purgas de cache:%3$s o adiamento de "
+"scripts, o atraso de scripts e o CSS assíncrono funcionam sem cPanel nem "
+"NGINX."
 
 #. translators: %s: cPanel UAPI module name.
 #: includes/cache/class-rlcp-admin.php:456
@@ -236,12 +235,12 @@ msgstr ""
 msgid ""
 "Automatic purges are queued and executed in the background through WP-Cron. "
 "Multiple changes inside the queue delay window are batched into one purge "
-"request. Purge controls require the cPanel %s module; the front-end features"
-" work without it."
+"request. Purge controls require the cPanel %s module; the front-end features "
+"work without it."
 msgstr ""
 "As purgas automáticas são colocadas em fila e executadas em segundo plano "
-"através do WP-Cron. Várias alterações dentro da janela de atraso da fila são"
-" agrupadas num único pedido de purga. Os controlos de purga exigem o módulo "
+"através do WP-Cron. Várias alterações dentro da janela de atraso da fila são "
+"agrupadas num único pedido de purga. Os controlos de purga exigem o módulo "
 "%s do cPanel; as funcionalidades de front-end funcionam sem ele."
 
 #. translators: %s: Cache-Control header value.
@@ -249,8 +248,8 @@ msgstr ""
 #, php-format
 msgid ""
 "Anonymous public pages receive cache-friendly headers so cPanel NGINX can "
-"serve them. Login, account, checkout, search, preview and form pages receive"
-" %s so they are never cached. Only useful when a shared cache reads these "
+"serve them. Login, account, checkout, search, preview and form pages receive "
+"%s so they are never cached. Only useful when a shared cache reads these "
 "headers (cPanel NGINX, a CDN or another reverse proxy); without one, leave "
 "this off."
 msgstr ""
@@ -263,11 +262,11 @@ msgstr ""
 
 #: includes/cache/class-rlcp-admin.php:489
 msgid ""
-"Include the scheme, host, and cPanel port — for example "
-"<code>https://server.hostname.com:2083</code>."
+"Include the scheme, host, and cPanel port — for example <code>https://"
+"server.hostname.com:2083</code>."
 msgstr ""
-"Inclua o esquema, o servidor e a porta do cPanel — por exemplo "
-"<code>https://server.hostname.com:2083</code>."
+"Inclua o esquema, o servidor e a porta do cPanel — por exemplo <code>https://"
+"server.hostname.com:2083</code>."
 
 #: includes/cache/class-rlcp-admin.php:503
 msgid "The cPanel account that owns this site."
@@ -373,8 +372,7 @@ msgstr ""
 "Guarde o token novamente quando a pasta home da conta for gravável para o "
 "mover para um ficheiro de chave autónomo."
 
-#. translators: 1: opening strong tag, 2: closing strong tag, 3: constant
-#. name, 4: wp-config.php file name.
+#. translators: 1: opening strong tag, 2: closing strong tag, 3: constant name, 4: wp-config.php file name.
 #: includes/cache/class-rlcp-admin.php:622
 #, php-format
 msgid ""
@@ -420,8 +418,8 @@ msgid ""
 "Off by default. When off, the plugin refuses to contact a plain HTTP cPanel "
 "endpoint because credentials would travel in clear text."
 msgstr ""
-"Desativado por predefinição. Quando desativado, o plugin recusa contactar um"
-" endpoint cPanel em HTTP simples porque as credenciais viajariam em texto "
+"Desativado por predefinição. Quando desativado, o plugin recusa contactar um "
+"endpoint cPanel em HTTP simples porque as credenciais viajariam em texto "
 "claro."
 
 #: includes/cache/class-rlcp-admin.php:688
@@ -457,8 +455,7 @@ msgstr ""
 
 #: includes/cache/class-rlcp-admin.php:764
 msgid ""
-"seconds — changes inside this window are batched into a single purge "
-"request."
+"seconds — changes inside this window are batched into a single purge request."
 msgstr ""
 "segundos — as alterações dentro desta janela são agrupadas num único pedido "
 "de purga."
@@ -503,8 +500,8 @@ msgid ""
 "minutes). Set a value only if you need an explicit <code>Cache-Control: "
 "public, max-age</code> header."
 msgstr ""
-"segundos — <code>0</code> deixa o cPanel usar o TTL configurado (normalmente"
-" 60 minutos). Defina um valor apenas se precisar de um cabeçalho explícito "
+"segundos — <code>0</code> deixa o cPanel usar o TTL configurado (normalmente "
+"60 minutos). Defina um valor apenas se precisar de um cabeçalho explícito "
 "<code>Cache-Control: public, max-age</code>."
 
 #. translators: %s: HTML attribute name.
@@ -513,19 +510,18 @@ msgstr ""
 msgid ""
 "Add the %s attribute to selected front-end scripts so they stop blocking "
 "HTML parsing. Off by default. jQuery core handles are protected and cannot "
-"be deferred through the handle list. These features run inside WordPress and"
-" work on any host, with or without cPanel or NGINX."
+"be deferred through the handle list. These features run inside WordPress and "
+"work on any host, with or without cPanel or NGINX."
 msgstr ""
-"Adicione o atributo %s aos scripts de front-end selecionados para que deixem"
-" de bloquear a análise do HTML. Desativado por predefinição. Os "
+"Adicione o atributo %s aos scripts de front-end selecionados para que deixem "
+"de bloquear a análise do HTML. Desativado por predefinição. Os "
 "identificadores principais do jQuery estão protegidos e não podem ser "
 "adiados pela lista de identificadores. Estas funcionalidades correm dentro "
 "do WordPress e funcionam em qualquer alojamento, com ou sem cPanel ou NGINX."
 
 #: includes/cache/class-rlcp-admin.php:854
 msgid "Add <code>defer</code> to matching front-end scripts."
-msgstr ""
-"Adicionar <code>defer</code> aos scripts de front-end correspondentes."
+msgstr "Adicionar <code>defer</code> aos scripts de front-end correspondentes."
 
 #: includes/cache/class-rlcp-admin.php:855
 msgid ""
@@ -546,23 +542,22 @@ msgstr ""
 "Um identificador de script do WordPress por linha, por exemplo %1$s. As "
 "linhas iniciadas por %2$s são ignoradas."
 
-#. translators: 1: example script file name, 2: another example script file
-#. name.
+#. translators: 1: example script file name, 2: another example script file name.
 #: includes/cache/class-rlcp-admin.php:890
 #, php-format
 msgid ""
 "One URL fragment per line. Any script whose URL contains the fragment is "
 "deferred, e.g. %1$s or %2$s."
 msgstr ""
-"Um fragmento de URL por linha. Qualquer script cujo URL contenha o fragmento"
-" é adiado, por exemplo %1$s ou %2$s."
+"Um fragmento de URL por linha. Qualquer script cujo URL contenha o fragmento "
+"é adiado, por exemplo %1$s ou %2$s."
 
 #: includes/cache/class-rlcp-admin.php:909
 msgid ""
 "Delay matching scripts until the first user interaction or until after load."
 msgstr ""
-"Atrasar os scripts correspondentes até à primeira interação do utilizador ou"
-" até depois do carregamento."
+"Atrasar os scripts correspondentes até à primeira interação do utilizador ou "
+"até depois do carregamento."
 
 #: includes/cache/class-rlcp-admin.php:910
 msgid ""
@@ -570,10 +565,10 @@ msgid ""
 "mouse, touch or scroll event, or 2.5 s after page load. Only use for "
 "analytics/tracking scripts that are not needed for rendering."
 msgstr ""
-"Os scripts não são obtidos durante o carregamento inicial. São carregados no"
-" primeiro evento de tecla, rato, toque ou deslocamento, ou 2,5 s após o "
-"carregamento da página. Use apenas para scripts de análise/monitorização que"
-" não são necessários para a renderização."
+"Os scripts não são obtidos durante o carregamento inicial. São carregados no "
+"primeiro evento de tecla, rato, toque ou deslocamento, ou 2,5 s após o "
+"carregamento da página. Use apenas para scripts de análise/monitorização que "
+"não são necessários para a renderização."
 
 #. translators: %s: example script URL fragment.
 #: includes/cache/class-rlcp-admin.php:945
@@ -582,8 +577,8 @@ msgid ""
 "One URL fragment per line. Any script whose URL contains the fragment is "
 "delayed, e.g. %s."
 msgstr ""
-"Um fragmento de URL por linha. Qualquer script cujo URL contenha o fragmento"
-" é atrasado, por exemplo %s."
+"Um fragmento de URL por linha. Qualquer script cujo URL contenha o fragmento "
+"é atrasado, por exemplo %s."
 
 #: includes/cache/class-rlcp-admin.php:963
 msgid "Load delayed scripts only after a real user interaction."
@@ -598,13 +593,12 @@ msgid ""
 msgstr ""
 "Quando ativado, não existe temporizador alternativo de 2,5 s: os scripts "
 "atrasados são obtidos apenas no primeiro evento de tecla, rato, toque ou "
-"deslocamento. As páginas sem interação nunca carregam scripts de "
-"análise/monitorização."
+"deslocamento. As páginas sem interação nunca carregam scripts de análise/"
+"monitorização."
 
 #: includes/cache/class-rlcp-admin.php:978
 msgid ""
-"Delay inline third-party snippets printed outside the WordPress script "
-"queue."
+"Delay inline third-party snippets printed outside the WordPress script queue."
 msgstr ""
 "Atrasar fragmentos inline de terceiros impressos fora da fila de scripts do "
 "WordPress."
@@ -612,8 +606,8 @@ msgstr ""
 #: includes/cache/class-rlcp-admin.php:979
 msgid ""
 "Rewrites the Google Tag Manager inline loader and the Google Sign-In client "
-"tag into inert placeholders that the delay loader restores. Requires \"Delay"
-" Scripts\" to be enabled. Filter: <code>rlcp_delay_inline_fragments</code>."
+"tag into inert placeholders that the delay loader restores. Requires \"Delay "
+"Scripts\" to be enabled. Filter: <code>rlcp_delay_inline_fragments</code>."
 msgstr ""
 "Reescreve o carregador inline do Google Tag Manager e a etiqueta cliente do "
 "Google Sign-In em placeholders inertes que o carregador de atraso restaura. "
@@ -624,10 +618,10 @@ msgstr ""
 #: includes/cache/class-rlcp-admin.php:991
 #, php-format
 msgid ""
-"Load selected stylesheets non-blocking: they become %1$s with an onload swap"
-" and a %2$s fallback. Off by default — keep the styles that paint the above-"
-"the-fold content render-blocking. Like script defer and delay, this works on"
-" any host without cPanel or NGINX."
+"Load selected stylesheets non-blocking: they become %1$s with an onload swap "
+"and a %2$s fallback. Off by default — keep the styles that paint the above-"
+"the-fold content render-blocking. Like script defer and delay, this works on "
+"any host without cPanel or NGINX."
 msgstr ""
 "Carregar as folhas de estilo selecionadas sem bloquear: passam a %1$s com "
 "uma troca no onload e uma alternativa %2$s. Desativado por predefinição — "
@@ -653,8 +647,8 @@ msgstr ""
 #: includes/cache/class-rlcp-admin.php:1025
 #, php-format
 msgid ""
-"One WordPress style handle per line, e.g. %1$s. Lines starting with %2$s are"
-" ignored."
+"One WordPress style handle per line, e.g. %1$s. Lines starting with %2$s are "
+"ignored."
 msgstr ""
 "Um identificador de estilo do WordPress por linha, por exemplo %1$s. As "
 "linhas iniciadas por %2$s são ignoradas."
@@ -663,8 +657,8 @@ msgstr ""
 #: includes/cache/class-rlcp-admin.php:1045
 #, php-format
 msgid ""
-"One URL fragment per line. Any stylesheet whose URL contains the fragment is"
-" loaded asynchronously, e.g. %s."
+"One URL fragment per line. Any stylesheet whose URL contains the fragment is "
+"loaded asynchronously, e.g. %s."
 msgstr ""
 "Um fragmento de URL por linha. Qualquer folha de estilo cujo URL contenha o "
 "fragmento é carregada de forma assíncrona, por exemplo %s."
@@ -1051,8 +1045,8 @@ msgid ""
 "and Async CSS. None of them requires cPanel credentials."
 msgstr ""
 "São filtros de saída do WordPress e funcionam em qualquer alojamento "
-"WordPress, com ou sem NGINX ou cPanel. Configure-os no separador Definições,"
-" em Scripts e CSS assíncrono. Nenhum deles exige credenciais cPanel."
+"WordPress, com ou sem NGINX ou cPanel. Configure-os no separador Definições, "
+"em Scripts e CSS assíncrono. Nenhum deles exige credenciais cPanel."
 
 #: includes/cache/class-rlcp-admin.php:1472
 msgid "Only with a shared cache"
@@ -1078,8 +1072,8 @@ msgstr "Dois conjuntos de funcionalidades independentes"
 
 #: includes/cache/class-rlcp-admin.php:1483
 msgid ""
-"You can use the front-end features without cPanel or NGINX. Each group below"
-" works on its own."
+"You can use the front-end features without cPanel or NGINX. Each group below "
+"works on its own."
 msgstr ""
 "Pode usar as funcionalidades de front-end sem cPanel nem NGINX. Cada grupo "
 "abaixo funciona por si próprio."
@@ -1134,8 +1128,8 @@ msgstr "%1$d de %2$d"
 
 #: includes/cache/class-rlcp-admin.php:1577
 msgid ""
-"This checklist only applies to cache purges. Script defer, Delay scripts and"
-" Async CSS can be used without cPanel credentials."
+"This checklist only applies to cache purges. Script defer, Delay scripts and "
+"Async CSS can be used without cPanel credentials."
 msgstr ""
 "Esta lista de verificação só se aplica às purgas de cache. O adiamento de "
 "scripts, o atraso de scripts e o CSS assíncrono podem ser usados sem "
@@ -1159,8 +1153,8 @@ msgstr "Ilegível"
 
 #: includes/cache/class-rlcp-admin.php:1693
 msgid ""
-"cPanel exposes only enable, disable, and clear for this module — there is no"
-" status endpoint, so this shows the last action applied from WordPress or a "
+"cPanel exposes only enable, disable, and clear for this module — there is no "
+"status endpoint, so this shows the last action applied from WordPress or a "
 "best-effort read of the local ea-nginx configuration."
 msgstr ""
 "O cPanel só expõe ativar, desativar e limpar para este módulo — não existe "
@@ -1192,8 +1186,8 @@ msgid ""
 "Detected from the local ea-nginx configuration. This is a best-effort read; "
 "cPanel has no status endpoint."
 msgstr ""
-"Detetado a partir da configuração local do ea-nginx. Esta é uma leitura "
-"best-effort; o cPanel não tem endpoint de estado."
+"Detetado a partir da configuração local do ea-nginx. Esta é uma leitura best-"
+"effort; o cPanel não tem endpoint de estado."
 
 #: includes/cache/class-rlcp-admin.php:1709
 msgid ""
@@ -1201,9 +1195,9 @@ msgid ""
 "nginx configuration could not be read on this server. Use Enable or Disable "
 "above to record the state applied from WordPress."
 msgstr ""
-"Desconhecido: o cPanel não tem endpoint de estado para este módulo e não foi"
-" possível ler a configuração local do ea-nginx neste servidor. Use Ativar ou"
-" Desativar acima para registar o estado aplicado pelo WordPress."
+"Desconhecido: o cPanel não tem endpoint de estado para este módulo e não foi "
+"possível ler a configuração local do ea-nginx neste servidor. Use Ativar ou "
+"Desativar acima para registar o estado aplicado pelo WordPress."
 
 #: includes/cache/class-rlcp-admin.php:1713
 msgid "Applying…"
@@ -1223,8 +1217,7 @@ msgstr "Desativar"
 
 #: includes/cache/class-rlcp-admin.php:1721
 msgid "Save the cPanel credentials to control caching from here."
-msgstr ""
-"Guarde as credenciais do cPanel para controlar a cache a partir daqui."
+msgstr "Guarde as credenciais do cPanel para controlar a cache a partir daqui."
 
 #: includes/cache/class-rlcp-admin.php:1736
 msgid "No connection test has been run yet."
@@ -1315,8 +1308,7 @@ msgstr "Ainda não executado"
 
 #: includes/cache/class-rlcp-admin.php:1898
 msgid "Run a purge to confirm the cPanel connection end to end."
-msgstr ""
-"Execute uma purga para confirmar a ligação ao cPanel de ponta a ponta."
+msgstr "Execute uma purga para confirmar a ligação ao cPanel de ponta a ponta."
 
 #: includes/cache/class-rlcp-admin.php:1906
 msgid "Last purge"
@@ -1633,8 +1625,7 @@ msgstr "Módulo: "
 msgid "Queue is empty."
 msgstr "A fila está vazia."
 
-#. translators: 1: UTC timestamp, 2: trigger key, 3: reason key, 4: user login
-#. or guest.
+#. translators: 1: UTC timestamp, 2: trigger key, 3: reason key, 4: user login or guest.
 #: includes/cache/class-rlcp-cli.php:305
 #, php-format
 msgid "%1$s | trigger=%2$s | reason=%3$s | user=%4$s"
@@ -1673,8 +1664,8 @@ msgstr ""
 msgid ""
 "cPanel rejected the credentials (HTTP %d). Check the username and API token."
 msgstr ""
-"O cPanel rejeitou as credenciais (HTTP %d). Verifique o nome de utilizador e"
-" o token da API."
+"O cPanel rejeitou as credenciais (HTTP %d). Verifique o nome de utilizador e "
+"o token da API."
 
 #: includes/cache/class-rlcp-client.php:289
 msgid ""
@@ -1687,8 +1678,8 @@ msgid ""
 "cPanel returned its login page instead of an API response. The username or "
 "API token is not accepted."
 msgstr ""
-"O cPanel devolveu a sua página de início de sessão em vez de uma resposta da"
-" API. O nome de utilizador ou o token da API não é aceite."
+"O cPanel devolveu a sua página de início de sessão em vez de uma resposta da "
+"API. O nome de utilizador ou o token da API não é aceite."
 
 #. translators: %d: HTTP status code returned by cPanel.
 #: includes/cache/class-rlcp-client.php:313
@@ -1741,13 +1732,12 @@ msgid ""
 "The NginxCaching module is not available on this server. Ask the host to "
 "enable ea-nginx caching for the account."
 msgstr ""
-"O módulo NginxCaching não está disponível neste servidor. Peça ao alojamento"
-" para ativar a cache ea-nginx para a conta."
+"O módulo NginxCaching não está disponível neste servidor. Peça ao alojamento "
+"para ativar a cache ea-nginx para a conta."
 
 #: includes/cache/class-rlcp-client.php:498
 msgid "cPanel reachable, credentials accepted, NginxCaching module available."
-msgstr ""
-"cPanel acessível, credenciais aceites, módulo NginxCaching disponível."
+msgstr "cPanel acessível, credenciais aceites, módulo NginxCaching disponível."
 
 #: includes/cache/class-rlcp-client.php:501
 msgid "cPanel reachable, credentials accepted."
@@ -1765,28 +1755,28 @@ msgstr ""
 "A purga automática está ativada, mas as credenciais do cPanel estão "
 "incompletas. Nada foi purgado."
 
-#: includes/cache/class-rlcp-purger.php:250
+#: includes/cache/class-rlcp-purger.php:291
 msgid "Another cache operation is running. Try again in a few seconds."
 msgstr ""
 "Está a decorrer outra operação de cache. Tente novamente dentro de alguns "
 "segundos."
 
-#: includes/cache/class-rlcp-purger.php:284
+#: includes/cache/class-rlcp-purger.php:312
 msgid "Refused to change caching: this is not the production environment."
 msgstr "Alteração da cache recusada: este não é o ambiente de produção."
 
-#: includes/cache/class-rlcp-purger.php:345
+#: includes/cache/class-rlcp-purger.php:373
 msgid "A purge is already running. Try again in a few seconds."
 msgstr ""
 "Já está a decorrer uma purga. Tente novamente dentro de alguns segundos."
 
-#: includes/cache/class-rlcp-purger.php:386
+#: includes/cache/class-rlcp-purger.php:414
 msgid "Another purge was still running, so this scheduled run was skipped."
 msgstr ""
 "Ainda estava a decorrer outra purga, por isso esta execução agendada foi "
 "ignorada."
 
-#: includes/cache/class-rlcp-purger.php:432
+#: includes/cache/class-rlcp-purger.php:460
 msgid "Refused to purge: this is not the production environment."
 msgstr "Purga recusada: este não é o ambiente de produção."
 
@@ -1795,8 +1785,8 @@ msgid ""
 "The cPanel URL must use https://. Plain HTTP is refused unless you "
 "explicitly allow insecure connections. The previous value was kept."
 msgstr ""
-"O URL do cPanel tem de usar https://. O HTTP simples é recusado, a menos que"
-" permita explicitamente ligações inseguras. O valor anterior foi mantido."
+"O URL do cPanel tem de usar https://. O HTTP simples é recusado, a menos que "
+"permita explicitamente ligações inseguras. O valor anterior foi mantido."
 
 #: includes/cache/class-rlcp-settings.php:544
 msgid ""
@@ -1813,20 +1803,20 @@ msgid ""
 "The API token is managed by the %s constant in wp-config.php, so the value "
 "you typed was ignored."
 msgstr ""
-"O token da API é gerido pela constante %s em wp-config.php, por isso o valor"
-" introduzido foi ignorado."
+"O token da API é gerido pela constante %s em wp-config.php, por isso o valor "
+"introduzido foi ignorado."
 
-#: includes/cache/class-rlcp-settings.php:587
+#: includes/cache/class-rlcp-settings.php:591
 msgid ""
 "The credential was not saved because it could not be encrypted. Define "
-"RLCP_KEY in wp-config.php, or make the account home directory writable, then"
-" save again."
+"RLCP_KEY in wp-config.php, or make the account home directory writable, then "
+"save again."
 msgstr ""
 "A credencial não foi guardada porque não foi possível encriptá-la. Defina "
 "RLCP_KEY em wp-config.php ou torne a pasta home da conta gravável e guarde "
 "novamente."
 
-#: includes/cache/class-rlcp-settings.php:667
+#: includes/cache/class-rlcp-settings.php:672
 msgid ""
 "Automatic purge is enabled, but no trigger events were selected. Select at "
 "least one event or turn automatic purge off."
@@ -1834,15 +1824,15 @@ msgstr ""
 "A purga automática está ativada, mas não foram selecionados eventos "
 "acionadores. Selecione pelo menos um evento ou desative a purga automática."
 
-#: includes/cache/class-rlcp-settings.php:676
+#: includes/cache/class-rlcp-settings.php:681
 msgid ""
 "Automatic purge is enabled, but no cPanel URL is saved. Purges will be "
 "skipped until the connection is configured."
 msgstr ""
-"A purga automática está ativada, mas não está guardado nenhum URL do cPanel."
-" As purgas serão ignoradas até a ligação ser configurada."
+"A purga automática está ativada, mas não está guardado nenhum URL do cPanel. "
+"As purgas serão ignoradas até a ligação ser configurada."
 
-#: includes/cache/class-rlcp-settings.php:685
+#: includes/cache/class-rlcp-settings.php:690
 msgid ""
 "Plain HTTP is enabled for the cPanel connection. Credentials can be read on "
 "the network; use https:// unless this is a private network."
@@ -1853,8 +1843,7 @@ msgstr ""
 #: includes/cache/class-rlcp-triggers.php:59
 msgid "Post, page, product, and custom post type saves"
 msgstr ""
-"Gravação de publicações, páginas, produtos e tipos de conteúdo "
-"personalizados"
+"Gravação de publicações, páginas, produtos e tipos de conteúdo personalizados"
 
 #: includes/cache/class-rlcp-triggers.php:60
 msgid "Queues a purge when content is created or updated."
@@ -1960,11 +1949,11 @@ msgstr "RL Cache Performance:"
 #: includes/functions.php:119
 msgid ""
 "the old cPanel NGINX Cache Manager plugin is still active. Deactivate it so "
-"the two plugins do not queue duplicate cache purges. Your settings have been"
-" copied; nothing is removed from the old plugin."
+"the two plugins do not queue duplicate cache purges. Your settings have been "
+"copied; nothing is removed from the old plugin."
 msgstr ""
-"o plugin antigo cPanel NGINX Cache Manager ainda está ativo. Desative-o para"
-" que os dois plugins não coloquem purgas de cache em duplicado. As suas "
+"o plugin antigo cPanel NGINX Cache Manager ainda está ativo. Desative-o para "
+"que os dois plugins não coloquem purgas de cache em duplicado. As suas "
 "definições foram copiadas; nada foi removido do plugin antigo."
 
 #: includes/functions.php:121

@@ -299,7 +299,7 @@ php -r 'echo base64_encode(random_bytes(32)), PHP_EOL;'
 define( 'RLCP_KEY', 'the-base64-value' );
 ```
 
-Without that constant the plugin generates `.rlcp-cache-key` **next to** the document root (not inside it), so a web-root file read or a database export never includes it. Encryption uses libsodium secretbox, falling back to AES-256-GCM.
+Without that constant the plugin generates `.rlcp-cache-key` **next to** the document root (not inside it), so a web-root file read or a database export never includes it. If that location is inside the document root (for example a WordPress install in a subdirectory of the public root), the plugin refuses to create or read the key file and falls back to `RLCP_KEY` or the key derived from the WordPress salts. New key files are created owner-only (`0600`) and symlinks are rejected. Encryption uses libsodium secretbox, falling back to AES-256-GCM.
 
 **3 — No key available.** The plugin refuses to save a new credential in plain text: it keeps the previous value and shows an error asking you to define `RLCP_KEY` or make the account home directory writable. During migration, legacy `.cpanel-nginx-cache-key` / `.wc-cache-key` files and the legacy `CPANEL_NGINX_CACHE_*` / `WC_CPANEL_*` constant names are read only to decrypt old values; valid ciphertexts are re-encrypted in the new `rlcpenc` format.
 
@@ -416,7 +416,7 @@ Updates come from WordPress.org. Check **Dashboard → Updates → Check again**
 |---|---|---|---|
 | `rlcp_is_production_environment` | `bool` | auto-detected | Override the production check |
 | `rlcp_allow_non_production` | `bool` | `false` | Permit purging outside production |
-| `rlcp_key_file` | `string` | `dirname(ABSPATH)/.rlcp-cache-key` | Location of the auto-generated key |
+| `rlcp_key_file` | `string` | `dirname(ABSPATH)/.rlcp-cache-key` | Location of the auto-generated key. Paths inside a document root or symlinks are rejected. |
 | `rlcp_spawn_cron` | `bool` | `true` | Stop the plugin spawning its own cron run |
 | `rlcp_debug_log` | `bool` | `WP_DEBUG` | Log diagnostics when WP_DEBUG is off (`true`) or silence them (`false`) |
 | `rlcp_manage_headers` | `bool, RLCP_Headers $headers` | production | Force or disable front-end cache headers |

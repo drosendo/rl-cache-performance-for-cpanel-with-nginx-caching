@@ -576,19 +576,24 @@ if ( ! class_exists( 'RLCP_Settings' ) ) {
 				$secret = trim( (string) $input['rlcp_cpanel_password'] );
 
 				if ( '' !== $secret ) {
-					$encrypted = $this->crypto()->encrypt( $secret );
-
-					if ( false === $encrypted ) {
-						// Never store a credential in plain text. Keep any
-						// previous ciphertext intact and tell the administrator.
-						add_settings_error(
-							self::OPTION_NAME,
-							'rlcp_unencrypted',
-							__( 'The credential was not saved because it could not be encrypted. Define RLCP_KEY in wp-config.php, or make the account home directory writable, then save again.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
-							'error'
-						);
+					if ( $this->crypto()->is_encrypted( $secret ) && false !== $this->crypto()->decrypt( $secret ) ) {
+						// Already encrypted (for example by maybe_migrate_stored_secret()).
+						$clean['rlcp_cpanel_password'] = $secret;
 					} else {
-						$clean['rlcp_cpanel_password'] = $encrypted;
+						$encrypted = $this->crypto()->encrypt( $secret );
+
+						if ( false === $encrypted ) {
+							// Never store a credential in plain text. Keep any
+							// previous ciphertext intact and tell the administrator.
+							add_settings_error(
+								self::OPTION_NAME,
+								'rlcp_unencrypted',
+								__( 'The credential was not saved because it could not be encrypted. Define RLCP_KEY in wp-config.php, or make the account home directory writable, then save again.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+								'error'
+							);
+						} else {
+							$clean['rlcp_cpanel_password'] = $encrypted;
+						}
 					}
 				}
 			}

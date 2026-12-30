@@ -97,21 +97,137 @@ if ( ! class_exists( 'RLCP_Crypto' ) ) {
 		}
 
 		/**
+		 * Normalise a filesystem path for comparisons.
+		 *
+		 * @param string $path Raw path.
+		 * @return string
+		 */
+		private function normalize_fs_path( $path ) {
+			$path = str_replace( '\\', '/', trim( (string) $path ) );
+			$path = (string) preg_replace( '#/+#', '/', $path );
+
+			if ( strlen( $path ) > 1 ) {
+				$path = rtrim( $path, '/' );
+			}
+
+			return $path;
+		}
+
+		/**
+		 * Resolve a path with realpath, falling back to its existing parent directory.
+		 *
+		 * @param string $path Filesystem path.
+		 * @return string
+		 */
+		private function resolve_fs_path( $path ) {
+			$path = $this->normalize_fs_path( $path );
+
+			if ( '' === $path ) {
+				return '';
+			}
+
+			$real = realpath( $path );
+
+			if ( false !== $real ) {
+				return $this->normalize_fs_path( $real );
+			}
+
+			$real_dir = realpath( dirname( $path ) );
+
+			if ( false !== $real_dir ) {
+				return $this->normalize_fs_path( $real_dir ) . '/' . basename( $path );
+			}
+
+			return $path;
+		}
+
+		/**
+		 * Document roots the web server may serve files from.
+		 *
+		 * @return string[]
+		 */
+		private function document_root_paths() {
+			$roots = array();
+
+			foreach ( array( 'DOCUMENT_ROOT', 'CONTEXT_DOCUMENT_ROOT' ) as $key ) {
+				if ( empty( $_SERVER[ $key ] ) || ! is_string( $_SERVER[ $key ] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Server-provided filesystem path, used only for local path comparison.
+					continue;
+				}
+
+				$root = $this->resolve_fs_path( wp_unslash( $_SERVER[ $key ] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Server-provided filesystem path, used only for local path comparison.
+
+				if ( '' !== $root && ! in_array( $root, $roots, true ) ) {
+					$roots[] = $root;
+				}
+			}
+
+			return $roots;
+		}
+
+		/**
+		 * Whether a key path is safe to use: outside every document root and not a symlink.
+		 *
+		 * @param string $path Candidate key file path.
+		 * @return bool
+		 */
+		private function is_safe_key_path( $path ) {
+			$path = $this->normalize_fs_path( $path );
+
+			if ( '' === $path || is_link( $path ) ) {
+				return false;
+			}
+
+			$roots = $this->document_root_paths();
+
+			if ( empty( $roots ) ) {
+				return false;
+			}
+
+			$resolved = $this->resolve_fs_path( $path );
+
+			foreach ( $roots as $root ) {
+				if ( '/' === $root ) {
+					return false;
+				}
+
+				$prefix = rtrim( $root, '/' ) . '/';
+
+				if ( $resolved === $root || 0 === strpos( $resolved, $prefix ) ) {
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		/**
 		 * Path of the auto-provisioned key file.
 		 *
 		 * Sits next to the document root, not inside it, so a web-root file read
-		 * or a database export never includes it.
+		 * or a database export never includes it. When that location would be
+		 * inside the document root, no key file is used and encryption falls back
+		 * to RLCP_KEY or the key derived from the WordPress salts.
 		 *
 		 * @return string
 		 */
 		public function key_file_path() {
 			if ( is_array( $this->path_overrides ) && isset( $this->path_overrides['key_file'] ) ) {
-				return (string) $this->path_overrides['key_file'];
+				$override = $this->normalize_fs_path( $this->path_overrides['key_file'] );
+
+				return $this->is_safe_key_path( $override ) ? $override : '';
 			}
 
-			$path = defined( 'ABSPATH' ) ? dirname( untrailingslashit( ABSPATH ) ) . '/.rlcp-cache-key' : '';
+			$default = defined( 'ABSPATH' )
+				? $this->normalize_fs_path( dirname( untrailingslashit( ABSPATH ) ) . '/.rlcp-cache-key' )
+				: '';
 
-			return (string) apply_filters( 'rlcp_key_file', $path );
+			if ( ! $this->is_safe_key_path( $default ) ) {
+				$default = '';
+			}
+
+			$path = $this->normalize_fs_path( (string) apply_filters( 'rlcp_key_file', $default ) );
+
+			return $this->is_safe_key_path( $path ) ? $path : '';
 		}
 
 		/**
@@ -121,19 +237,29 @@ if ( ! class_exists( 'RLCP_Crypto' ) ) {
 		 */
 		private function legacy_key_file_paths() {
 			if ( is_array( $this->path_overrides ) && isset( $this->path_overrides['legacy_key_file'] ) ) {
-				return array( (string) $this->path_overrides['legacy_key_file'] );
+				$override = $this->normalize_fs_path( $this->path_overrides['legacy_key_file'] );
+
+				return $this->is_safe_key_path( $override ) ? array( $override ) : array();
 			}
 
 			if ( ! defined( 'ABSPATH' ) ) {
 				return array();
 			}
 
-			$home = dirname( untrailingslashit( ABSPATH ) );
-
-			return array(
+			$home  = $this->normalize_fs_path( dirname( untrailingslashit( ABSPATH ) ) );
+			$paths = array(
 				$home . '/.cpanel-nginx-cache-key',
 				$home . '/.wc-cache-key',
 			);
+			$safe  = array();
+
+			foreach ( $paths as $path ) {
+				if ( $this->is_safe_key_path( $path ) ) {
+					$safe[] = $path;
+				}
+			}
+
+			return $safe;
 		}
 
 		/**
@@ -210,7 +336,9 @@ if ( ! class_exists( 'RLCP_Crypto' ) ) {
 		 * @return string 32 raw bytes, or '' when unavailable.
 		 */
 		private function read_key_file( $path ) {
-			if ( '' === $path || ! is_readable( $path ) ) {
+			$path = $this->normalize_fs_path( $path );
+
+			if ( '' === $path || is_link( $path ) || ! is_file( $path ) || ! is_readable( $path ) ) {
 				return '';
 			}
 
@@ -233,8 +361,14 @@ if ( ! class_exists( 'RLCP_Crypto' ) ) {
 				return $key;
 			}
 
-			$key = random_bytes( 32 );
-			$fh  = @fopen( $path, 'xb' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Exclusive creation of the encryption key outside the web root.
+			if ( is_link( $path ) ) {
+				return '';
+			}
+
+			$key       = random_bytes( 32 );
+			$old_umask = umask( 0077 );
+			$fh        = @fopen( $path, 'xb' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Exclusive creation of the encryption key outside the web root.
+			umask( $old_umask );
 
 			if ( false === $fh ) {
 				// Lost a race, or the directory is not writable.

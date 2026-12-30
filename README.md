@@ -142,7 +142,7 @@ wp rlcp reset_config    # reset the account's NGINX caching configuration
 |---|---|---|
 | `rlcp_is_production_environment` | auto-detected | Override the production check. |
 | `rlcp_allow_non_production` | `false` | Permit purging outside production. |
-| `rlcp_key_file` | `dirname(ABSPATH)/.rlcp-cache-key` | Where the auto-generated encryption key lives. |
+| `rlcp_key_file` | `dirname(ABSPATH)/.rlcp-cache-key` | Where the auto-generated encryption key lives. Ignored if the path is inside the document root or is a symlink. |
 | `rlcp_spawn_cron` | `true` | Return `false` to stop the plugin spawning its own cron run. |
 | `rlcp_debug_log` | `WP_DEBUG` | Write diagnostics to the error log when WP_DEBUG is off (`true`), or silence them (`false`). |
 | `rlcp_manage_headers` | production bool | Force or disable front-end cache header management. |

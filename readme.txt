@@ -4,7 +4,7 @@ Tags: cache, nginx, cpanel, purge, performance
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,12 @@ The `NginxCaching` UAPI has no status endpoint. The plugin makes a best-effort r
 
 == Changelog ==
 
+= 1.0.1 =
+* Security: the generated encryption key file is only used when its path is outside the document root and is not a symlink; new key files are created owner-only from the start.
+* Security: `wp rlcp reset-config` now uses the production-environment guard, purge lock and status history.
+* Security: saving settings no longer double-encrypts a credential that was already encrypted during migration.
+* Compatibility: WordPress 7.2, PHP 7.4+.
+
 = 1.0.0 =
 * First WordPress.org release of RL Cache Performance for cPanel with NGINX Caching.
 * Cache purges through the cPanel `NginxCaching` UAPI, automatic triggers, background queue and WP-CLI commands.
@@ -115,6 +121,9 @@ The `NginxCaching` UAPI has no status endpoint. The plugin makes a best-effort r
 * No external update server, telemetry or third-party calls; bundled fonts with OFL licences.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Security hardening release. Update as soon as possible.
 
 = 1.0.0 =
 Initial WordPress.org release. No upgrade notice needed.

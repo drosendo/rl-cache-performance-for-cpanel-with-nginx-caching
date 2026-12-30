@@ -243,14 +243,7 @@ if ( ! class_exists( 'RLCP_Purger' ) ) {
 			$owner    = $this->acquire_lock( $function, 2 );
 
 			if ( false === $owner ) {
-				return array(
-					'ok'          => false,
-					'error_class' => 'lock_busy',
-					'http_code'   => 0,
-					'message'     => __( 'Another cache operation is running. Try again in a few seconds.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
-					'body'        => '',
-					'duration_ms' => 0,
-				);
+				return $this->lock_busy_result();
 			}
 
 			try {
@@ -264,6 +257,41 @@ if ( ! class_exists( 'RLCP_Purger' ) ) {
 			} finally {
 				$this->release_lock( $owner );
 			}
+		}
+
+		/**
+		 * Reset the account's NGINX caching configuration.
+		 *
+		 * @return array Client result.
+		 */
+		public function reset_cache_config() {
+			$owner = $this->acquire_lock( 'reset_cache_config', 2 );
+
+			if ( false === $owner ) {
+				return $this->lock_busy_result();
+			}
+
+			try {
+				return $this->run_action( 'reset_cache_config', 'reset_config' );
+			} finally {
+				$this->release_lock( $owner );
+			}
+		}
+
+		/**
+		 * Result returned when another cache operation holds the lock.
+		 *
+		 * @return array Client result.
+		 */
+		private function lock_busy_result() {
+			return array(
+				'ok'          => false,
+				'error_class' => 'lock_busy',
+				'http_code'   => 0,
+				'message'     => __( 'Another cache operation is running. Try again in a few seconds.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+				'body'        => '',
+				'duration_ms' => 0,
+			);
 		}
 
 		/**

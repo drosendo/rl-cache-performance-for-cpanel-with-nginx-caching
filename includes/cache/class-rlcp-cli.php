@@ -150,7 +150,7 @@ if ( ! class_exists( 'RLCP_CLI' ) ) {
 		 * @return void
 		 */
 		public function reset_config() {
-			$result = $this->client->reset_cache_config();
+			$result = $this->purger->reset_cache_config();
 
 			if ( ! empty( $result['ok'] ) ) {
 				WP_CLI::success( $result['message'] );

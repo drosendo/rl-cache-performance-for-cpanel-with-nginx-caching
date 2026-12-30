@@ -41,7 +41,7 @@ Configure them in **RL Cache → Settings → Scripts**, **Async CSS** and **Cac
 
 - SSL certificate verification is enabled by default. Plain HTTP is refused unless you explicitly allow it in the settings.
 - API token authentication is the default. To keep the token out of the database, define `RLCP_API_TOKEN` in `wp-config.php`.
-- Saved credentials are encrypted when a key is available (a generated key file outside the web root, or `RLCP_KEY` in `wp-config.php`). A credential is never saved in plain text.
+- Saved credentials are encrypted when a key is available (a generated key file outside the document root, or `RLCP_KEY` in `wp-config.php`). A credential is never saved in plain text. The generated key file is only used when its path is outside the document root and is not a symlink.
 - Automatic purges and manual purges are refused outside the production environment, so a staging site on the same cPanel account cannot flush the live cache.
 - Deactivating the plugin keeps your settings; deleting it removes its options and scheduled events.
 
