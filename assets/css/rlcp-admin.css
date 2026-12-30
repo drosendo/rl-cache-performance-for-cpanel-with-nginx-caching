@@ -1138,6 +1138,50 @@
 	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
 }
 
+/* --------------------------------------------------------------- transfer */
+
+.rlcp-transfer-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+	align-items: start;
+}
+
+.rlcp-transfer-grid .rlcp-card {
+	margin-bottom: 0;
+}
+
+.rlcp-transfer__lead {
+	margin: 0 0 8px;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.55;
+}
+
+.rlcp-transfer__form {
+	margin: 18px 0 0;
+}
+
+.rlcp-transfer__form input[type="file"] {
+	display: block;
+	box-sizing: border-box;
+	max-width: 100%;
+	margin: 0 0 8px;
+}
+
+.rlcp-transfer__form .rlcp-field__hint {
+	margin: 0 0 16px;
+}
+
+.rlcp-transfer__note {
+	margin: 16px 0 0;
+	padding-top: 12px;
+	border-top: 1px solid var(--rlcp-border);
+	color: var(--rlcp-muted);
+	font-size: 12px;
+	line-height: 1.55;
+}
+
 /* -------------------------------------------------------------------- a11y */
 
 .rlcp-admin a:focus-visible,
@@ -1170,6 +1214,10 @@
 	}
 
 	.rlcp-onboarding {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.rlcp-transfer-grid {
 		grid-template-columns: minmax(0, 1fr);
 	}
 }

@@ -158,6 +158,7 @@ if ( ! class_exists( 'RLCP_Manager' ) ) {
 			require_once $path . 'class-rlcp-scripts.php';
 			require_once $path . 'class-rlcp-styles.php';
 			require_once $path . 'class-rlcp-settings.php';
+			require_once $path . 'class-rlcp-transfer.php';
 			require_once $path . 'class-rlcp-migrator.php';
 			require_once $path . 'class-rlcp-client.php';
 			require_once $path . 'class-rlcp-purger.php';

@@ -4,7 +4,7 @@ Tags: cache, nginx, cpanel, purge, performance
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,7 @@ RL Cache Performance manages the NGINX cache that cPanel serves for an account d
 * **Automatic purges** queued by WP-Cron when posts, pages, products, custom post types, terms, comments, menus, widgets, settings, plugins or the theme change.
 * **Background queue** with a configurable delay so several edits become one cPanel UAPI request.
 * **WP-CLI** commands: `wp rlcp status`, `test`, `purge`, `enable`, `disable`, `queue`, `reset_queue` and `reset_config`.
+* **Import / Export** tab downloads a JSON backup of the non-sensitive settings and imports validated settings on another site. Passwords and API tokens are never exported or imported, and existing stored credentials are kept unchanged.
 * **Production guard** refuses purges outside the production environment so a staging site on the same cPanel account cannot flush the live cache.
 
 **Security defaults**
@@ -106,6 +107,11 @@ The `NginxCaching` UAPI has no status endpoint. The plugin makes a best-effort r
 
 == Changelog ==
 
+= 1.0.3 =
+* Added an Import / Export tab: download a JSON backup of non-sensitive settings and import validated settings.
+* Credentials are never exported or imported; existing stored credentials are preserved unchanged.
+* Import files are size-limited, format-checked and sanitized against the plugin setting whitelist.
+
 = 1.0.2 =
 * Fixed: the Select all and Clear controls on Settings → Automatic Purge render correctly again.
 * Fixed: the Recent attempts table fits mobile screens without clipping.
@@ -127,6 +133,9 @@ The `NginxCaching` UAPI has no status endpoint. The plugin makes a best-effort r
 * No external update server, telemetry or third-party calls; bundled fonts with OFL licences.
 
 == Upgrade Notice ==
+
+= 1.0.3 =
+Feature release: Import / Export tab for settings backups. Credentials are never included.
 
 = 1.0.2 =
 Bug fix release: Automatic Purge controls, mobile Activity table and admin notice contrast.

@@ -16,11 +16,13 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 	 */
 	final class RLCP_Admin {
 
-		const PAGE_SLUG    = 'rl-cache-performance-for-cpanel-with-nginx-caching';
-		const ACTION_PURGE = 'rlcp_purge';
-		const ACTION_TEST  = 'rlcp_test';
-		const ACTION_STATE = 'rlcp_state';
-		const FLASH_KEY    = 'rlcp_flash_';
+		const PAGE_SLUG     = 'rl-cache-performance-for-cpanel-with-nginx-caching';
+		const ACTION_PURGE  = 'rlcp_purge';
+		const ACTION_TEST   = 'rlcp_test';
+		const ACTION_STATE  = 'rlcp_state';
+		const ACTION_EXPORT = 'rlcp_export';
+		const ACTION_IMPORT = 'rlcp_import';
+		const FLASH_KEY     = 'rlcp_flash_';
 
 		/**
 		 * Settings store.
@@ -76,6 +78,8 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 			add_action( 'admin_bar_menu', array( $this, 'add_admin_bar_node' ), 100 );
 			add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 			add_action( 'admin_post_' . self::ACTION_PURGE, array( $this, 'handle_admin_bar_purge' ) );
+			add_action( 'admin_post_' . self::ACTION_EXPORT, array( $this, 'handle_export_settings' ) );
+			add_action( 'admin_post_' . self::ACTION_IMPORT, array( $this, 'handle_import_settings' ) );
 			add_action( 'admin_notices', array( $this, 'render_flash_notice' ) );
 			add_action( 'update_option_' . RLCP_Settings::OPTION_NAME, array( $this, 'on_option_updated' ), 10, 2 );
 			add_action( 'add_option_' . RLCP_Settings::OPTION_NAME, array( $this, 'on_option_added' ), 10, 2 );
@@ -1072,6 +1076,7 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 				'settings'   => __( 'Settings', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
 				'connection' => __( 'Connection', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
 				'activity'   => __( 'Activity', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+				'transfer'   => __( 'Import / Export', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
 			);
 			?>
 			<div class="wrap rlcp-admin">
@@ -1178,6 +1183,10 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 						<section class="rlcp-tab-panel" id="rlcp-tab-activity" role="tabpanel" aria-labelledby="rlcp-tab-btn-activity" data-rlcp-tab-panel="activity">
 							<?php $this->render_history(); ?>
 						</section>
+
+						<section class="rlcp-tab-panel" id="rlcp-tab-transfer" role="tabpanel" aria-labelledby="rlcp-tab-btn-transfer" data-rlcp-tab-panel="transfer">
+							<?php $this->render_transfer_panel(); ?>
+						</section>
 					</div>
 				</div>
 
@@ -1210,6 +1219,61 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 						?>
 					</p>
 				</footer>
+			</div>
+			<?php
+		}
+
+		/**
+		 * Render the Import / Export tab.
+		 *
+		 * @return void
+		 */
+		private function render_transfer_panel() {
+			$max_size = size_format( RLCP_Transfer::MAX_IMPORT_BYTES );
+			?>
+			<div class="rlcp-transfer-grid">
+				<section class="rlcp-card">
+					<div class="rlcp-card__head">
+						<h2 class="rlcp-card__title"><?php esc_html_e( 'Export settings', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></h2>
+					</div>
+					<div class="rlcp-card__body">
+						<p class="rlcp-transfer__lead"><?php esc_html_e( 'Download a JSON backup of the plugin settings.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
+						<p class="rlcp-field__hint"><?php esc_html_e( 'The file includes the cPanel URL and username, connection options, cache headers, exclusions, script and CSS lists and automatic purge triggers. Passwords, API tokens and stored credentials are never included.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="rlcp-transfer__form">
+							<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION_EXPORT ); ?>" />
+							<?php wp_nonce_field( self::ACTION_EXPORT, 'rlcp_export_nonce' ); ?>
+							<button type="submit" class="button rlcp-btn rlcp-btn--primary"><?php esc_html_e( 'Export settings', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></button>
+						</form>
+						<p class="rlcp-transfer__note"><?php esc_html_e( 'Keep the exported file private: it contains your cPanel URL and username.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
+					</div>
+				</section>
+
+				<section class="rlcp-card">
+					<div class="rlcp-card__head">
+						<h2 class="rlcp-card__title"><?php esc_html_e( 'Import settings', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></h2>
+					</div>
+					<div class="rlcp-card__body">
+						<p class="rlcp-transfer__lead"><?php esc_html_e( 'Upload a JSON settings file exported by this plugin to replace the current settings.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
+						<p class="rlcp-field__hint"><?php esc_html_e( 'Imported values are validated and sanitized before they are applied. Passwords and API tokens are never imported: credential fields in the file are ignored and your existing stored credential is kept unchanged.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" enctype="multipart/form-data" class="rlcp-transfer__form">
+							<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION_IMPORT ); ?>" />
+							<?php wp_nonce_field( self::ACTION_IMPORT, 'rlcp_import_nonce' ); ?>
+							<label class="rlcp-field__label" for="rlcp_import_file"><?php esc_html_e( 'Settings JSON file', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></label>
+							<input type="file" id="rlcp_import_file" name="rlcp_import_file" accept=".json,application/json" />
+							<p class="rlcp-field__hint">
+								<?php
+								printf(
+									/* translators: %s: maximum upload size, for example 256 KB. */
+									esc_html__( 'Maximum size: %s. Only files exported by this plugin are accepted.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+									esc_html( $max_size )
+								);
+								?>
+							</p>
+							<button type="submit" class="button rlcp-btn"><?php esc_html_e( 'Import settings', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></button>
+						</form>
+						<p class="rlcp-transfer__note"><?php esc_html_e( 'Importing replaces the current settings. Export a backup first. Status, history, cached state and queued events are not imported.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
+					</div>
+				</section>
 			</div>
 			<?php
 		}
@@ -2167,6 +2231,118 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 
 			wp_safe_redirect( $redirect );
 			exit;
+		}
+
+		/**
+		 * Stream a non-sensitive JSON export of the plugin settings.
+		 *
+		 * @return void
+		 */
+		public function handle_export_settings() {
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_die( esc_html__( 'You are not allowed to export these settings.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ), '', array( 'response' => 403 ) );
+			}
+
+			check_admin_referer( self::ACTION_EXPORT, 'rlcp_export_nonce' );
+
+			$transfer = new RLCP_Transfer( $this->settings );
+			$json     = $transfer->encode_export();
+
+			if ( ! is_string( $json ) || '' === $json ) {
+				wp_die( esc_html__( 'The settings could not be exported.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ), '', array( 'response' => 500 ) );
+			}
+
+			$filename = 'rl-cache-performance-settings-' . gmdate( 'Ymd-His' ) . '.json';
+
+			nocache_headers();
+			header( 'Content-Type: application/json; charset=utf-8' );
+			header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
+			header( 'X-Content-Type-Options: nosniff' );
+			echo $json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON file download.
+			exit;
+		}
+
+		/**
+		 * Validate and import an uploaded JSON settings file.
+		 *
+		 * Existing credentials are never changed by an import.
+		 *
+		 * @return void
+		 */
+		public function handle_import_settings() {
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_die( esc_html__( 'You are not allowed to import settings.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ), '', array( 'response' => 403 ) );
+			}
+
+			check_admin_referer( self::ACTION_IMPORT, 'rlcp_import_nonce' );
+
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Upload fields are validated below.
+			$file       = isset( $_FILES['rlcp_import_file'] ) && is_array( $_FILES['rlcp_import_file'] ) ? $_FILES['rlcp_import_file'] : null;
+			$error_code = is_array( $file ) && isset( $file['error'] ) ? (int) $file['error'] : UPLOAD_ERR_NO_FILE;
+
+			if ( UPLOAD_ERR_NO_FILE === $error_code ) {
+				$this->flash( 'error', __( 'Please choose a JSON settings file to import.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) );
+				$this->redirect_back();
+			}
+
+			if ( UPLOAD_ERR_OK !== $error_code ) {
+				$this->flash( 'error', __( 'The uploaded settings file could not be read.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) );
+				$this->redirect_back();
+			}
+
+			$tmp_name = isset( $file['tmp_name'] ) ? sanitize_text_field( wp_unslash( (string) $file['tmp_name'] ) ) : '';
+			$size     = isset( $file['size'] ) ? (int) $file['size'] : 0;
+
+			if ( '' === $tmp_name || ! is_uploaded_file( $tmp_name ) || ! is_readable( $tmp_name ) ) {
+				$this->flash( 'error', __( 'The uploaded settings file could not be read.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) );
+				$this->redirect_back();
+			}
+
+			if ( $size > RLCP_Transfer::MAX_IMPORT_BYTES ) {
+				$this->flash(
+					'error',
+					sprintf(
+						/* translators: %s: maximum file size, for example 256 KB. */
+						__( 'The uploaded settings file is too large. Maximum size: %s.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						size_format( RLCP_Transfer::MAX_IMPORT_BYTES )
+					)
+				);
+				$this->redirect_back();
+			}
+
+			$raw = file_get_contents( $tmp_name ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads the validated PHP upload temporary file.
+
+			if ( false === $raw ) {
+				$this->flash( 'error', __( 'The uploaded settings file could not be read.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) );
+				$this->redirect_back();
+			}
+
+			$transfer = new RLCP_Transfer( $this->settings );
+			$result   = $transfer->import_json( $raw );
+
+			if ( is_wp_error( $result ) ) {
+				$this->flash( 'error', $result->get_error_message() );
+				$this->redirect_back();
+			}
+
+			$details  = array();
+			$warnings = isset( $result['warnings'] ) && is_array( $result['warnings'] ) ? $result['warnings'] : array();
+
+			foreach ( $warnings as $index => $warning ) {
+				$details[ sprintf( /* translators: %d: warning number. */ __( 'Warning %d', 'rl-cache-performance-for-cpanel-with-nginx-caching' ), (int) $index + 1 ) ] = (string) $warning;
+			}
+
+			if ( ! empty( $result['credentials_ignored'] ) ) {
+				$details[ __( 'Credentials', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) ] = __( 'Credential fields in the file were ignored; your existing stored credential was kept.', 'rl-cache-performance-for-cpanel-with-nginx-caching' );
+			}
+
+			if ( ! empty( $details ) ) {
+				$this->flash( 'warning', __( 'Settings imported. Review the notes below; existing credentials were kept unchanged.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ), $details );
+			} else {
+				$this->flash( 'success', __( 'Settings imported successfully. Existing credentials were kept unchanged.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) );
+			}
+
+			$this->redirect_back();
 		}
 
 		/**

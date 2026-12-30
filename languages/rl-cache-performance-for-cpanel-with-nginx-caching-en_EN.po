@@ -3,10 +3,9 @@
 # This file is distributed under the same license as the RL Cache Performance package.
 msgid ""
 msgstr ""
-"Project-Id-Version: RL Cache Performance for cPanel with NGINX Caching 1.0.2\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/rl-cache-"
-"performance-for-cpanel-with-nginx-caching\n"
-"POT-Creation-Date: 2026-12-30T17:47:50+00:00\n"
+"Project-Id-Version: RL Cache Performance for cPanel with NGINX Caching 1.0.3\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/rl-cache-performance-for-cpanel-with-nginx-caching\n"
+"POT-Creation-Date: 2026-12-30T17:57:07+00:00\n"
 "PO-Revision-Date: 2026-12-30 15:20+0000\n"
 "Last-Translator: RosendoLabs <hello@rosendolabs.com>\n"
 "Language-Team: English\n"
@@ -46,243 +45,245 @@ msgstr "David Rosendo"
 msgid "https://www.rosendo.pt"
 msgstr "https://www.rosendo.pt"
 
-#: includes/cache/class-rlcp-admin.php:167
-#: includes/cache/class-rlcp-admin.php:1072
-#: includes/cache/class-rlcp-admin.php:1140
+#: includes/cache/class-rlcp-admin.php:171
+#: includes/cache/class-rlcp-admin.php:1076
+#: includes/cache/class-rlcp-admin.php:1145
 msgid "Settings"
 msgstr "Settings"
 
-#: includes/cache/class-rlcp-admin.php:183
+#: includes/cache/class-rlcp-admin.php:187
 msgid "RL Cache Performance by RosendoLabs."
 msgstr "RL Cache Performance by RosendoLabs."
 
-#: includes/cache/class-rlcp-admin.php:221
-#: includes/cache/class-rlcp-admin.php:1093
+#: includes/cache/class-rlcp-admin.php:225
+#: includes/cache/class-rlcp-admin.php:1098
 msgid "RL Cache Performance"
 msgstr "RL Cache Performance"
 
-#: includes/cache/class-rlcp-admin.php:222
+#: includes/cache/class-rlcp-admin.php:226
 msgid "RL Cache"
 msgstr "RL Cache"
 
-#: includes/cache/class-rlcp-admin.php:249
+#: includes/cache/class-rlcp-admin.php:253
 msgid "API Configuration"
 msgstr "API Configuration"
 
-#: includes/cache/class-rlcp-admin.php:255
+#: includes/cache/class-rlcp-admin.php:259
 msgid "cPanel URL"
 msgstr "cPanel URL"
 
-#: includes/cache/class-rlcp-admin.php:256
+#: includes/cache/class-rlcp-admin.php:260
 msgid "cPanel account username"
 msgstr "cPanel account username"
 
-#: includes/cache/class-rlcp-admin.php:257
+#: includes/cache/class-rlcp-admin.php:261
 msgid "Authentication Method"
 msgstr "Authentication Method"
 
-#: includes/cache/class-rlcp-admin.php:258
+#: includes/cache/class-rlcp-admin.php:262
 msgid "Password / API Token"
 msgstr "Password / API Token"
 
-#: includes/cache/class-rlcp-admin.php:259
+#: includes/cache/class-rlcp-admin.php:263
 msgid "SSL Verification"
 msgstr "SSL Verification"
 
-#: includes/cache/class-rlcp-admin.php:260
+#: includes/cache/class-rlcp-admin.php:264
 msgid "Allow insecure HTTP"
 msgstr "Allow insecure HTTP"
 
-#: includes/cache/class-rlcp-admin.php:275
+#: includes/cache/class-rlcp-admin.php:279
 msgid "Automatic Purge Settings"
 msgstr "Automatic Purge Settings"
 
-#: includes/cache/class-rlcp-admin.php:281
+#: includes/cache/class-rlcp-admin.php:285
 msgid "Enable Automatic Background Purge"
 msgstr "Enable Automatic Background Purge"
 
-#: includes/cache/class-rlcp-admin.php:282
+#: includes/cache/class-rlcp-admin.php:286
 msgid "Trigger Events"
 msgstr "Trigger Events"
 
-#: includes/cache/class-rlcp-admin.php:283
+#: includes/cache/class-rlcp-admin.php:287
 msgid "Background Queue Delay"
 msgstr "Background Queue Delay"
 
-#: includes/cache/class-rlcp-admin.php:298
+#: includes/cache/class-rlcp-admin.php:302
 msgid "Front-End Cache Headers"
 msgstr "Front-End Cache Headers"
 
-#: includes/cache/class-rlcp-admin.php:304
+#: includes/cache/class-rlcp-admin.php:308
 msgid "Manage Cache Headers"
 msgstr "Manage Cache Headers"
 
-#: includes/cache/class-rlcp-admin.php:305
+#: includes/cache/class-rlcp-admin.php:309
 msgid "Excluded Paths"
 msgstr "Excluded Paths"
 
-#: includes/cache/class-rlcp-admin.php:306
+#: includes/cache/class-rlcp-admin.php:310
 msgid "Excluded Page IDs"
 msgstr "Excluded Page IDs"
 
-#: includes/cache/class-rlcp-admin.php:307
+#: includes/cache/class-rlcp-admin.php:311
 msgid "Public Max-Age"
 msgstr "Public Max-Age"
 
-#: includes/cache/class-rlcp-admin.php:322
+#: includes/cache/class-rlcp-admin.php:326
 msgid "Script Defer & Delay"
 msgstr "Script Defer & Delay"
 
-#: includes/cache/class-rlcp-admin.php:328
+#: includes/cache/class-rlcp-admin.php:332
 msgid "Defer Scripts"
 msgstr "Defer Scripts"
 
-#: includes/cache/class-rlcp-admin.php:329
+#: includes/cache/class-rlcp-admin.php:333
 msgid "Script Handles"
 msgstr "Script Handles"
 
-#: includes/cache/class-rlcp-admin.php:330
+#: includes/cache/class-rlcp-admin.php:334
 msgid "Script URL Fragments"
 msgstr "Script URL Fragments"
 
-#: includes/cache/class-rlcp-admin.php:331
+#: includes/cache/class-rlcp-admin.php:335
 msgid "Delay Scripts"
 msgstr "Delay Scripts"
 
-#: includes/cache/class-rlcp-admin.php:332
+#: includes/cache/class-rlcp-admin.php:336
 msgid "Delay Script Handles"
 msgstr "Delay Script Handles"
 
-#: includes/cache/class-rlcp-admin.php:333
+#: includes/cache/class-rlcp-admin.php:337
 msgid "Delay Script URL Fragments"
 msgstr "Delay Script URL Fragments"
 
-#: includes/cache/class-rlcp-admin.php:334
+#: includes/cache/class-rlcp-admin.php:338
 msgid "Delay Until Interaction Only"
 msgstr "Delay Until Interaction Only"
 
-#: includes/cache/class-rlcp-admin.php:335
+#: includes/cache/class-rlcp-admin.php:339
 msgid "Delay Inline Snippets"
 msgstr "Delay Inline Snippets"
 
-#: includes/cache/class-rlcp-admin.php:350
-#: includes/cache/class-rlcp-admin.php:356
-#: includes/cache/class-rlcp-admin.php:1244
-#: includes/cache/class-rlcp-admin.php:1338
+#: includes/cache/class-rlcp-admin.php:354
+#: includes/cache/class-rlcp-admin.php:360
+#: includes/cache/class-rlcp-admin.php:1308
+#: includes/cache/class-rlcp-admin.php:1402
 msgid "Async CSS"
 msgstr "Async CSS"
 
-#: includes/cache/class-rlcp-admin.php:357
+#: includes/cache/class-rlcp-admin.php:361
 msgid "Style Handles"
 msgstr "Style Handles"
 
-#: includes/cache/class-rlcp-admin.php:358
+#: includes/cache/class-rlcp-admin.php:362
 msgid "Style URL Fragments"
 msgstr "Style URL Fragments"
 
-#. translators: 1: number of selected trigger events, 2: total number of trigger events.
-#: includes/cache/class-rlcp-admin.php:417
-#: includes/cache/class-rlcp-admin.php:710
+#. translators: 1: number of selected trigger events, 2: total number of
+#. trigger events.
+#: includes/cache/class-rlcp-admin.php:421
+#: includes/cache/class-rlcp-admin.php:714
 #, php-format
 msgid "%1$d of %2$d selected"
 msgstr "%1$d of %2$d selected"
 
-#: includes/cache/class-rlcp-admin.php:418
-#: includes/cache/class-rlcp-admin.php:579
+#: includes/cache/class-rlcp-admin.php:422
+#: includes/cache/class-rlcp-admin.php:583
 msgid "Show"
 msgstr "Show"
 
-#: includes/cache/class-rlcp-admin.php:419
+#: includes/cache/class-rlcp-admin.php:423
 msgid "Hide"
 msgstr "Hide"
 
-#: includes/cache/class-rlcp-admin.php:420
-#: includes/cache/class-rlcp-admin.php:579
+#: includes/cache/class-rlcp-admin.php:424
+#: includes/cache/class-rlcp-admin.php:583
 msgid "Show secret"
 msgstr "Show secret"
 
-#: includes/cache/class-rlcp-admin.php:421
+#: includes/cache/class-rlcp-admin.php:425
 msgid "Hide secret"
 msgstr "Hide secret"
 
-#: includes/cache/class-rlcp-admin.php:422
+#: includes/cache/class-rlcp-admin.php:426
 msgid "Working…"
 msgstr "Working…"
 
-#. translators: 1: cPanel UAPI module name, 2: opening strong tag, 3: closing strong tag.
-#: includes/cache/class-rlcp-admin.php:439
+#. translators: 1: cPanel UAPI module name, 2: opening strong tag, 3: closing
+#. strong tag.
+#: includes/cache/class-rlcp-admin.php:443
 #, php-format
 msgid ""
 "Credentials for the cPanel %1$s UAPI. That module only supports enable, "
-"disable, clear, and configuration reset — there is no status endpoint and no "
-"per-URL purge, so this screen tracks the state it applied itself. An API "
+"disable, clear, and configuration reset — there is no status endpoint and no"
+" per-URL purge, so this screen tracks the state it applied itself. An API "
 "token is preferred over a password. %2$sThese credentials are only needed "
-"for cache purges:%3$s Script defer, Delay scripts and Async CSS work without "
-"cPanel or NGINX."
+"for cache purges:%3$s Script defer, Delay scripts and Async CSS work without"
+" cPanel or NGINX."
 msgstr ""
 "Credentials for the cPanel %1$s UAPI. That module only supports enable, "
-"disable, clear, and configuration reset — there is no status endpoint and no "
-"per-URL purge, so this screen tracks the state it applied itself. An API "
+"disable, clear, and configuration reset — there is no status endpoint and no"
+" per-URL purge, so this screen tracks the state it applied itself. An API "
 "token is preferred over a password. %2$sThese credentials are only needed "
-"for cache purges:%3$s Script defer, Delay scripts and Async CSS work without "
-"cPanel or NGINX."
+"for cache purges:%3$s Script defer, Delay scripts and Async CSS work without"
+" cPanel or NGINX."
 
 #. translators: %s: cPanel UAPI module name.
-#: includes/cache/class-rlcp-admin.php:456
+#: includes/cache/class-rlcp-admin.php:460
 #, php-format
 msgid ""
 "Automatic purges are queued and executed in the background through WP-Cron. "
 "Multiple changes inside the queue delay window are batched into one purge "
-"request. Purge controls require the cPanel %s module; the front-end features "
-"work without it."
+"request. Purge controls require the cPanel %s module; the front-end features"
+" work without it."
 msgstr ""
 "Automatic purges are queued and executed in the background through WP-Cron. "
 "Multiple changes inside the queue delay window are batched into one purge "
-"request. Purge controls require the cPanel %s module; the front-end features "
-"work without it."
+"request. Purge controls require the cPanel %s module; the front-end features"
+" work without it."
 
 #. translators: %s: Cache-Control header value.
-#: includes/cache/class-rlcp-admin.php:471
+#: includes/cache/class-rlcp-admin.php:475
 #, php-format
 msgid ""
 "Anonymous public pages receive cache-friendly headers so cPanel NGINX can "
-"serve them. Login, account, checkout, search, preview and form pages receive "
-"%s so they are never cached. Only useful when a shared cache reads these "
+"serve them. Login, account, checkout, search, preview and form pages receive"
+" %s so they are never cached. Only useful when a shared cache reads these "
 "headers (cPanel NGINX, a CDN or another reverse proxy); without one, leave "
 "this off."
 msgstr ""
 "Anonymous public pages receive cache-friendly headers so cPanel NGINX can "
-"serve them. Login, account, checkout, search, preview and form pages receive "
-"%s so they are never cached. Only useful when a shared cache reads these "
+"serve them. Login, account, checkout, search, preview and form pages receive"
+" %s so they are never cached. Only useful when a shared cache reads these "
 "headers (cPanel NGINX, a CDN or another reverse proxy); without one, leave "
 "this off."
 
-#: includes/cache/class-rlcp-admin.php:489
+#: includes/cache/class-rlcp-admin.php:493
 msgid ""
-"Include the scheme, host, and cPanel port — for example <code>https://"
-"server.hostname.com:2083</code>."
+"Include the scheme, host, and cPanel port — for example "
+"<code>https://server.hostname.com:2083</code>."
 msgstr ""
-"Include the scheme, host, and cPanel port — for example <code>https://"
-"server.hostname.com:2083</code>."
+"Include the scheme, host, and cPanel port — for example "
+"<code>https://server.hostname.com:2083</code>."
 
-#: includes/cache/class-rlcp-admin.php:503
+#: includes/cache/class-rlcp-admin.php:507
 msgid "The cPanel account that owns this site."
 msgstr "The cPanel account that owns this site."
 
-#: includes/cache/class-rlcp-admin.php:518
+#: includes/cache/class-rlcp-admin.php:522
 msgid "Authentication method"
 msgstr "Authentication method"
 
-#: includes/cache/class-rlcp-admin.php:522
-#: includes/cache/class-rlcp-admin.php:1328
+#: includes/cache/class-rlcp-admin.php:526
+#: includes/cache/class-rlcp-admin.php:1392
 msgid "API token"
 msgstr "API token"
 
-#: includes/cache/class-rlcp-admin.php:522
+#: includes/cache/class-rlcp-admin.php:526
 msgid "recommended"
 msgstr "recommended"
 
-#: includes/cache/class-rlcp-admin.php:523
+#: includes/cache/class-rlcp-admin.php:527
 msgid ""
 "Create one in cPanel → Security → Manage API Tokens and give it the Nginx "
 "Caching feature."
@@ -290,62 +291,63 @@ msgstr ""
 "Create one in cPanel → Security → Manage API Tokens and give it the Nginx "
 "Caching feature."
 
-#: includes/cache/class-rlcp-admin.php:529
-#: includes/cache/class-rlcp-admin.php:1328
+#: includes/cache/class-rlcp-admin.php:533
+#: includes/cache/class-rlcp-admin.php:1392
 msgid "Password"
 msgstr "Password"
 
-#: includes/cache/class-rlcp-admin.php:529
+#: includes/cache/class-rlcp-admin.php:533
 msgid "legacy fallback"
 msgstr "legacy fallback"
 
-#: includes/cache/class-rlcp-admin.php:530
+#: includes/cache/class-rlcp-admin.php:534
 msgid "Basic authentication, for cPanel accounts without API token support."
 msgstr "Basic authentication, for cPanel accounts without API token support."
 
-#: includes/cache/class-rlcp-admin.php:536
+#: includes/cache/class-rlcp-admin.php:540
 msgid "Open cPanel API Tokens"
 msgstr "Open cPanel API Tokens"
 
-#: includes/cache/class-rlcp-admin.php:555
+#: includes/cache/class-rlcp-admin.php:559
 msgid "Defined as <code>RLCP_API_TOKEN</code> — never stored in the database."
-msgstr "Defined as <code>RLCP_API_TOKEN</code> — never stored in the database."
+msgstr ""
+"Defined as <code>RLCP_API_TOKEN</code> — never stored in the database."
 
 #. translators: %s: wp-config.php file name.
-#: includes/cache/class-rlcp-admin.php:560
+#: includes/cache/class-rlcp-admin.php:564
 #, php-format
 msgid "Change the constant in %s to rotate the token. Nothing to edit here."
 msgstr "Change the constant in %s to rotate the token. Nothing to edit here."
 
-#: includes/cache/class-rlcp-admin.php:577
+#: includes/cache/class-rlcp-admin.php:581
 msgid "Leave blank to keep the stored secret"
 msgstr "Leave blank to keep the stored secret"
 
-#: includes/cache/class-rlcp-admin.php:577
+#: includes/cache/class-rlcp-admin.php:581
 msgid "Paste the API token or password"
 msgstr "Paste the API token or password"
 
-#: includes/cache/class-rlcp-admin.php:584
-#: includes/cache/class-rlcp-admin.php:585
-#: includes/cache/class-rlcp-admin.php:1607
+#: includes/cache/class-rlcp-admin.php:588
+#: includes/cache/class-rlcp-admin.php:589
+#: includes/cache/class-rlcp-admin.php:1671
 msgid "Encrypted"
 msgstr "Encrypted"
 
-#: includes/cache/class-rlcp-admin.php:586
-#: includes/cache/class-rlcp-admin.php:1609
+#: includes/cache/class-rlcp-admin.php:590
+#: includes/cache/class-rlcp-admin.php:1673
 msgid "Plain text"
 msgstr "Plain text"
 
-#: includes/cache/class-rlcp-admin.php:587
+#: includes/cache/class-rlcp-admin.php:591
 msgid "Cannot decrypt"
 msgstr "Cannot decrypt"
 
-#: includes/cache/class-rlcp-admin.php:596
+#: includes/cache/class-rlcp-admin.php:600
 msgid "Remove the stored secret"
 msgstr "Remove the stored secret"
 
 #. translators: 1: cipher name, 2: key file path.
-#: includes/cache/class-rlcp-admin.php:605
+#: includes/cache/class-rlcp-admin.php:609
 #, php-format
 msgid ""
 "Stored with %1$s. The key lives in %2$s (permissions 0600), outside the "
@@ -356,7 +358,7 @@ msgstr ""
 "database and the web root, so database dumps, backups, and staging clones "
 "only ever contain the ciphertext."
 
-#: includes/cache/class-rlcp-admin.php:613
+#: includes/cache/class-rlcp-admin.php:617
 msgid ""
 "Encrypted with a key derived from the WordPress salts. That protects "
 "database dumps, but rotating the salts would make this value unreadable. "
@@ -368,8 +370,9 @@ msgstr ""
 "Save the token again once the account home is writable to move it to a "
 "standalone key file."
 
-#. translators: 1: opening strong tag, 2: closing strong tag, 3: constant name, 4: wp-config.php file name.
-#: includes/cache/class-rlcp-admin.php:622
+#. translators: 1: opening strong tag, 2: closing strong tag, 3: constant
+#. name, 4: wp-config.php file name.
+#: includes/cache/class-rlcp-admin.php:626
 #, php-format
 msgid ""
 "%1$sThis token is stored in plain text%2$s because the plugin could not "
@@ -380,7 +383,7 @@ msgstr ""
 "create its key file. Saving it again will encrypt it automatically as soon "
 "as the account home directory is writable; otherwise define %3$s in %4$s."
 
-#: includes/cache/class-rlcp-admin.php:635
+#: includes/cache/class-rlcp-admin.php:639
 msgid ""
 "The stored secret cannot be decrypted — the encryption key changed. Paste "
 "the token again."
@@ -388,15 +391,15 @@ msgstr ""
 "The stored secret cannot be decrypted — the encryption key changed. Paste "
 "the token again."
 
-#: includes/cache/class-rlcp-admin.php:641
+#: includes/cache/class-rlcp-admin.php:645
 msgid "No secret stored yet."
 msgstr "No secret stored yet."
 
-#: includes/cache/class-rlcp-admin.php:658
+#: includes/cache/class-rlcp-admin.php:662
 msgid "Verify the cPanel SSL certificate during purge requests."
 msgstr "Verify the cPanel SSL certificate during purge requests."
 
-#: includes/cache/class-rlcp-admin.php:659
+#: includes/cache/class-rlcp-admin.php:663
 msgid ""
 "Keep this on when the cPanel URL has a valid certificate. Turn it off only "
 "for self-signed or mismatched certificates."
@@ -404,11 +407,11 @@ msgstr ""
 "Keep this on when the cPanel URL has a valid certificate. Turn it off only "
 "for self-signed or mismatched certificates."
 
-#: includes/cache/class-rlcp-admin.php:673
+#: includes/cache/class-rlcp-admin.php:677
 msgid "Allow an http:// cPanel URL. Not recommended."
 msgstr "Allow an http:// cPanel URL. Not recommended."
 
-#: includes/cache/class-rlcp-admin.php:674
+#: includes/cache/class-rlcp-admin.php:678
 msgid ""
 "Off by default. When off, the plugin refuses to contact a plain HTTP cPanel "
 "endpoint because credentials would travel in clear text."
@@ -416,27 +419,27 @@ msgstr ""
 "Off by default. When off, the plugin refuses to contact a plain HTTP cPanel "
 "endpoint because credentials would travel in clear text."
 
-#: includes/cache/class-rlcp-admin.php:688
+#: includes/cache/class-rlcp-admin.php:692
 msgid "Queue a purge automatically when the selected events occur."
 msgstr "Queue a purge automatically when the selected events occur."
 
-#: includes/cache/class-rlcp-admin.php:689
+#: includes/cache/class-rlcp-admin.php:693
 msgid "Events are batched and run in the background through WP-Cron."
 msgstr "Events are batched and run in the background through WP-Cron."
 
-#: includes/cache/class-rlcp-admin.php:704
+#: includes/cache/class-rlcp-admin.php:708
 msgid "Trigger events"
 msgstr "Trigger events"
 
-#: includes/cache/class-rlcp-admin.php:717
+#: includes/cache/class-rlcp-admin.php:721
 msgid "Select all"
 msgstr "Select all"
 
-#: includes/cache/class-rlcp-admin.php:719
+#: includes/cache/class-rlcp-admin.php:723
 msgid "Clear"
 msgstr "Clear"
 
-#: includes/cache/class-rlcp-admin.php:751
+#: includes/cache/class-rlcp-admin.php:755
 msgid ""
 "Triggers only fire while <strong>Automatic background purge</strong> is "
 "switched on."
@@ -444,13 +447,15 @@ msgstr ""
 "Triggers only fire while <strong>Automatic background purge</strong> is "
 "switched on."
 
-#: includes/cache/class-rlcp-admin.php:764
+#: includes/cache/class-rlcp-admin.php:768
 msgid ""
-"seconds — changes inside this window are batched into a single purge request."
+"seconds — changes inside this window are batched into a single purge "
+"request."
 msgstr ""
-"seconds — changes inside this window are batched into a single purge request."
+"seconds — changes inside this window are batched into a single purge "
+"request."
 
-#: includes/cache/class-rlcp-admin.php:779
+#: includes/cache/class-rlcp-admin.php:783
 msgid ""
 "Allow cPanel NGINX to cache anonymous public pages by clearing restrictive "
 "cache headers."
@@ -458,7 +463,7 @@ msgstr ""
 "Allow cPanel NGINX to cache anonymous public pages by clearing restrictive "
 "cache headers."
 
-#: includes/cache/class-rlcp-admin.php:780
+#: includes/cache/class-rlcp-admin.php:784
 msgid ""
 "Production only. Logged-in users and the URLs below always receive <code>no-"
 "store</code>."
@@ -466,7 +471,7 @@ msgstr ""
 "Production only. Logged-in users and the URLs below always receive <code>no-"
 "store</code>."
 
-#: includes/cache/class-rlcp-admin.php:795
+#: includes/cache/class-rlcp-admin.php:799
 msgid ""
 "One path or URL per line. Lines starting with <code>#</code> are ignored; "
 "use <code>(.*)</code> as a wildcard. Matching pages always receive <code>no-"
@@ -476,7 +481,7 @@ msgstr ""
 "use <code>(.*)</code> as a wildcard. Matching pages always receive <code>no-"
 "store</code>."
 
-#: includes/cache/class-rlcp-admin.php:811
+#: includes/cache/class-rlcp-admin.php:815
 msgid ""
 "One page ID per line (commas are accepted too). Matching singular pages "
 "always receive no-store."
@@ -484,7 +489,7 @@ msgstr ""
 "One page ID per line (commas are accepted too). Matching singular pages "
 "always receive no-store."
 
-#: includes/cache/class-rlcp-admin.php:824
+#: includes/cache/class-rlcp-admin.php:828
 msgid ""
 "seconds — <code>0</code> lets cPanel use its configured TTL (normally 60 "
 "minutes). Set a value only if you need an explicit <code>Cache-Control: "
@@ -495,24 +500,24 @@ msgstr ""
 "public, max-age</code> header."
 
 #. translators: %s: HTML attribute name.
-#: includes/cache/class-rlcp-admin.php:837
+#: includes/cache/class-rlcp-admin.php:841
 #, php-format
 msgid ""
 "Add the %s attribute to selected front-end scripts so they stop blocking "
 "HTML parsing. Off by default. jQuery core handles are protected and cannot "
-"be deferred through the handle list. These features run inside WordPress and "
-"work on any host, with or without cPanel or NGINX."
+"be deferred through the handle list. These features run inside WordPress and"
+" work on any host, with or without cPanel or NGINX."
 msgstr ""
 "Add the %s attribute to selected front-end scripts so they stop blocking "
 "HTML parsing. Off by default. jQuery core handles are protected and cannot "
-"be deferred through the handle list. These features run inside WordPress and "
-"work on any host, with or without cPanel or NGINX."
+"be deferred through the handle list. These features run inside WordPress and"
+" work on any host, with or without cPanel or NGINX."
 
-#: includes/cache/class-rlcp-admin.php:854
+#: includes/cache/class-rlcp-admin.php:858
 msgid "Add <code>defer</code> to matching front-end scripts."
 msgstr "Add <code>defer</code> to matching front-end scripts."
 
-#: includes/cache/class-rlcp-admin.php:855
+#: includes/cache/class-rlcp-admin.php:859
 msgid ""
 "Scripts run after the HTML is parsed. Do not list a script that inline code "
 "expects to have run before it."
@@ -521,8 +526,8 @@ msgstr ""
 "expects to have run before it."
 
 #. translators: 1: example script handle, 2: comment marker.
-#: includes/cache/class-rlcp-admin.php:870
-#: includes/cache/class-rlcp-admin.php:925
+#: includes/cache/class-rlcp-admin.php:874
+#: includes/cache/class-rlcp-admin.php:929
 #, php-format
 msgid ""
 "One WordPress script handle per line, e.g. %1$s. Lines starting with %2$s "
@@ -531,8 +536,9 @@ msgstr ""
 "One WordPress script handle per line, e.g. %1$s. Lines starting with %2$s "
 "are ignored."
 
-#. translators: 1: example script file name, 2: another example script file name.
-#: includes/cache/class-rlcp-admin.php:890
+#. translators: 1: example script file name, 2: another example script file
+#. name.
+#: includes/cache/class-rlcp-admin.php:894
 #, php-format
 msgid ""
 "One URL fragment per line. Any script whose URL contains the fragment is "
@@ -541,13 +547,13 @@ msgstr ""
 "One URL fragment per line. Any script whose URL contains the fragment is "
 "deferred, e.g. %1$s or %2$s."
 
-#: includes/cache/class-rlcp-admin.php:909
+#: includes/cache/class-rlcp-admin.php:913
 msgid ""
 "Delay matching scripts until the first user interaction or until after load."
 msgstr ""
 "Delay matching scripts until the first user interaction or until after load."
 
-#: includes/cache/class-rlcp-admin.php:910
+#: includes/cache/class-rlcp-admin.php:914
 msgid ""
 "Scripts are not fetched during initial load. They load on the first key, "
 "mouse, touch or scroll event, or 2.5 s after page load. Only use for "
@@ -558,7 +564,7 @@ msgstr ""
 "analytics/tracking scripts that are not needed for rendering."
 
 #. translators: %s: example script URL fragment.
-#: includes/cache/class-rlcp-admin.php:945
+#: includes/cache/class-rlcp-admin.php:949
 #, php-format
 msgid ""
 "One URL fragment per line. Any script whose URL contains the fragment is "
@@ -567,11 +573,11 @@ msgstr ""
 "One URL fragment per line. Any script whose URL contains the fragment is "
 "delayed, e.g. %s."
 
-#: includes/cache/class-rlcp-admin.php:963
+#: includes/cache/class-rlcp-admin.php:967
 msgid "Load delayed scripts only after a real user interaction."
 msgstr "Load delayed scripts only after a real user interaction."
 
-#: includes/cache/class-rlcp-admin.php:964
+#: includes/cache/class-rlcp-admin.php:968
 msgid ""
 "When enabled there is no 2.5 s fallback timer: delayed scripts are fetched "
 "on the first key, mouse, touch or scroll event only. Pages without "
@@ -581,41 +587,43 @@ msgstr ""
 "on the first key, mouse, touch or scroll event only. Pages without "
 "interaction never load analytics/tracking scripts."
 
-#: includes/cache/class-rlcp-admin.php:978
+#: includes/cache/class-rlcp-admin.php:982
 msgid ""
-"Delay inline third-party snippets printed outside the WordPress script queue."
+"Delay inline third-party snippets printed outside the WordPress script "
+"queue."
 msgstr ""
-"Delay inline third-party snippets printed outside the WordPress script queue."
+"Delay inline third-party snippets printed outside the WordPress script "
+"queue."
 
-#: includes/cache/class-rlcp-admin.php:979
+#: includes/cache/class-rlcp-admin.php:983
 msgid ""
 "Rewrites the Google Tag Manager inline loader and the Google Sign-In client "
-"tag into inert placeholders that the delay loader restores. Requires \"Delay "
-"Scripts\" to be enabled. Filter: <code>rlcp_delay_inline_fragments</code>."
+"tag into inert placeholders that the delay loader restores. Requires \"Delay"
+" Scripts\" to be enabled. Filter: <code>rlcp_delay_inline_fragments</code>."
 msgstr ""
 "Rewrites the Google Tag Manager inline loader and the Google Sign-In client "
-"tag into inert placeholders that the delay loader restores. Requires \"Delay "
-"Scripts\" to be enabled. Filter: <code>rlcp_delay_inline_fragments</code>."
+"tag into inert placeholders that the delay loader restores. Requires \"Delay"
+" Scripts\" to be enabled. Filter: <code>rlcp_delay_inline_fragments</code>."
 
 #. translators: 1: preload attribute value, 2: noscript tag name.
-#: includes/cache/class-rlcp-admin.php:991
+#: includes/cache/class-rlcp-admin.php:995
 #, php-format
 msgid ""
-"Load selected stylesheets non-blocking: they become %1$s with an onload swap "
-"and a %2$s fallback. Off by default — keep the styles that paint the above-"
-"the-fold content render-blocking. Like script defer and delay, this works on "
-"any host without cPanel or NGINX."
+"Load selected stylesheets non-blocking: they become %1$s with an onload swap"
+" and a %2$s fallback. Off by default — keep the styles that paint the above-"
+"the-fold content render-blocking. Like script defer and delay, this works on"
+" any host without cPanel or NGINX."
 msgstr ""
-"Load selected stylesheets non-blocking: they become %1$s with an onload swap "
-"and a %2$s fallback. Off by default — keep the styles that paint the above-"
-"the-fold content render-blocking. Like script defer and delay, this works on "
-"any host without cPanel or NGINX."
+"Load selected stylesheets non-blocking: they become %1$s with an onload swap"
+" and a %2$s fallback. Off by default — keep the styles that paint the above-"
+"the-fold content render-blocking. Like script defer and delay, this works on"
+" any host without cPanel or NGINX."
 
-#: includes/cache/class-rlcp-admin.php:1009
+#: includes/cache/class-rlcp-admin.php:1013
 msgid "Load matching stylesheets asynchronously."
 msgstr "Load matching stylesheets asynchronously."
 
-#: includes/cache/class-rlcp-admin.php:1010
+#: includes/cache/class-rlcp-admin.php:1014
 msgid ""
 "Only list CSS that is not required for the first paint (below-the-fold "
 "widgets, cookie banners, popups, animations, feed styles). Never list the "
@@ -626,39 +634,43 @@ msgstr ""
 "theme/Elementor frontend or page CSS."
 
 #. translators: 1: example style handle, 2: comment marker.
-#: includes/cache/class-rlcp-admin.php:1025
+#: includes/cache/class-rlcp-admin.php:1029
 #, php-format
 msgid ""
-"One WordPress style handle per line, e.g. %1$s. Lines starting with %2$s are "
-"ignored."
+"One WordPress style handle per line, e.g. %1$s. Lines starting with %2$s are"
+" ignored."
 msgstr ""
-"One WordPress style handle per line, e.g. %1$s. Lines starting with %2$s are "
-"ignored."
+"One WordPress style handle per line, e.g. %1$s. Lines starting with %2$s are"
+" ignored."
 
 #. translators: %s: example stylesheet URL fragment.
-#: includes/cache/class-rlcp-admin.php:1045
+#: includes/cache/class-rlcp-admin.php:1049
 #, php-format
 msgid ""
-"One URL fragment per line. Any stylesheet whose URL contains the fragment is "
-"loaded asynchronously, e.g. %s."
+"One URL fragment per line. Any stylesheet whose URL contains the fragment is"
+" loaded asynchronously, e.g. %s."
 msgstr ""
-"One URL fragment per line. Any stylesheet whose URL contains the fragment is "
-"loaded asynchronously, e.g. %s."
+"One URL fragment per line. Any stylesheet whose URL contains the fragment is"
+" loaded asynchronously, e.g. %s."
 
-#: includes/cache/class-rlcp-admin.php:1071
+#: includes/cache/class-rlcp-admin.php:1075
 msgid "Overview"
 msgstr "Overview"
 
-#: includes/cache/class-rlcp-admin.php:1073
-#: includes/cache/class-rlcp-admin.php:1157
+#: includes/cache/class-rlcp-admin.php:1077
+#: includes/cache/class-rlcp-admin.php:1162
 msgid "Connection"
 msgstr "Connection"
 
-#: includes/cache/class-rlcp-admin.php:1074
+#: includes/cache/class-rlcp-admin.php:1078
 msgid "Activity"
 msgstr "Activity"
 
-#: includes/cache/class-rlcp-admin.php:1094
+#: includes/cache/class-rlcp-admin.php:1079
+msgid "Import / Export"
+msgstr "Import / Export"
+
+#: includes/cache/class-rlcp-admin.php:1099
 msgid ""
 "Clear the NGINX cache cPanel serves for this account — on demand, or "
 "automatically when content changes. Script defer, delay scripts and async "
@@ -668,31 +680,31 @@ msgstr ""
 "automatically when content changes. Script defer, delay scripts and async "
 "CSS work on any host, with or without NGINX."
 
-#: includes/cache/class-rlcp-admin.php:1099
+#: includes/cache/class-rlcp-admin.php:1104
 msgid "Purging…"
 msgstr "Purging…"
 
-#: includes/cache/class-rlcp-admin.php:1104
+#: includes/cache/class-rlcp-admin.php:1109
 msgid "Clear cache now"
 msgstr "Clear cache now"
 
-#: includes/cache/class-rlcp-admin.php:1116
+#: includes/cache/class-rlcp-admin.php:1121
 msgid "RL Cache Performance sections"
 msgstr "RL Cache Performance sections"
 
-#: includes/cache/class-rlcp-admin.php:1147
+#: includes/cache/class-rlcp-admin.php:1152
 msgid "Save settings"
 msgstr "Save settings"
 
-#: includes/cache/class-rlcp-admin.php:1158
+#: includes/cache/class-rlcp-admin.php:1163
 msgid "Testing…"
 msgstr "Testing…"
 
-#: includes/cache/class-rlcp-admin.php:1163
+#: includes/cache/class-rlcp-admin.php:1168
 msgid "Test connection"
 msgstr "Test connection"
 
-#: includes/cache/class-rlcp-admin.php:1168
+#: includes/cache/class-rlcp-admin.php:1173
 msgid ""
 "Checks reachability, credentials, and that the module answers — without "
 "purging anything."
@@ -700,204 +712,271 @@ msgstr ""
 "Checks reachability, credentials, and that the module answers — without "
 "purging anything."
 
-#: includes/cache/class-rlcp-admin.php:1171
+#: includes/cache/class-rlcp-admin.php:1176
 msgid "Purge from action URL"
 msgstr "Purge from action URL"
 
-#: includes/cache/class-rlcp-admin.php:1172
+#: includes/cache/class-rlcp-admin.php:1177
 msgid "Token-protected; expires after 12–24 hours."
 msgstr "Token-protected; expires after 12–24 hours."
 
 #. translators: %s: link to RosendoLabs.
-#: includes/cache/class-rlcp-admin.php:1199
+#: includes/cache/class-rlcp-admin.php:1208
 #, php-format
 msgid "RL Cache Performance by %s. Released under GPL-2.0-or-later."
 msgstr "RL Cache Performance by %s. Released under GPL-2.0-or-later."
 
-#: includes/cache/class-rlcp-admin.php:1228
+#: includes/cache/class-rlcp-admin.php:1237
+#: includes/cache/class-rlcp-admin.php:1245
+msgid "Export settings"
+msgstr "Export settings"
+
+#: includes/cache/class-rlcp-admin.php:1240
+msgid "Download a JSON backup of the plugin settings."
+msgstr "Download a JSON backup of the plugin settings."
+
+#: includes/cache/class-rlcp-admin.php:1241
+msgid ""
+"The file includes the cPanel URL and username, connection options, cache "
+"headers, exclusions, script and CSS lists and automatic purge triggers. "
+"Passwords, API tokens and stored credentials are never included."
+msgstr ""
+"The file includes the cPanel URL and username, connection options, cache "
+"headers, exclusions, script and CSS lists and automatic purge triggers. "
+"Passwords, API tokens and stored credentials are never included."
+
+#: includes/cache/class-rlcp-admin.php:1247
+msgid ""
+"Keep the exported file private: it contains your cPanel URL and username."
+msgstr ""
+"Keep the exported file private: it contains your cPanel URL and username."
+
+#: includes/cache/class-rlcp-admin.php:1253
+#: includes/cache/class-rlcp-admin.php:1272
+msgid "Import settings"
+msgstr "Import settings"
+
+#: includes/cache/class-rlcp-admin.php:1256
+msgid ""
+"Upload a JSON settings file exported by this plugin to replace the current "
+"settings."
+msgstr ""
+"Upload a JSON settings file exported by this plugin to replace the current "
+"settings."
+
+#: includes/cache/class-rlcp-admin.php:1257
+msgid ""
+"Imported values are validated and sanitized before they are applied. "
+"Passwords and API tokens are never imported: credential fields in the file "
+"are ignored and your existing stored credential is kept unchanged."
+msgstr ""
+"Imported values are validated and sanitized before they are applied. "
+"Passwords and API tokens are never imported: credential fields in the file "
+"are ignored and your existing stored credential is kept unchanged."
+
+#: includes/cache/class-rlcp-admin.php:1261
+msgid "Settings JSON file"
+msgstr "Settings JSON file"
+
+#. translators: %s: maximum upload size, for example 256 KB.
+#: includes/cache/class-rlcp-admin.php:1267
+#, php-format
+msgid "Maximum size: %s. Only files exported by this plugin are accepted."
+msgstr "Maximum size: %s. Only files exported by this plugin are accepted."
+
+#: includes/cache/class-rlcp-admin.php:1274
+msgid ""
+"Importing replaces the current settings. Export a backup first. Status, "
+"history, cached state and queued events are not imported."
+msgstr ""
+"Importing replaces the current settings. Export a backup first. Status, "
+"history, cached state and queued events are not imported."
+
+#: includes/cache/class-rlcp-admin.php:1292
 msgid "API &amp; Credentials"
 msgstr "API &amp; Credentials"
 
-#: includes/cache/class-rlcp-admin.php:1232
+#: includes/cache/class-rlcp-admin.php:1296
 msgid "Automatic Purge"
 msgstr "Automatic Purge"
 
-#: includes/cache/class-rlcp-admin.php:1236
+#: includes/cache/class-rlcp-admin.php:1300
 msgid "Cache Headers"
 msgstr "Cache Headers"
 
-#: includes/cache/class-rlcp-admin.php:1240
+#: includes/cache/class-rlcp-admin.php:1304
 msgid "Scripts"
 msgstr "Scripts"
 
-#: includes/cache/class-rlcp-admin.php:1250
+#: includes/cache/class-rlcp-admin.php:1314
 msgid "Settings sections"
 msgstr "Settings sections"
 
-#: includes/cache/class-rlcp-admin.php:1317
-#: includes/cache/class-rlcp-admin.php:1680
-#: includes/cache/class-rlcp-admin.php:1862
+#: includes/cache/class-rlcp-admin.php:1381
+#: includes/cache/class-rlcp-admin.php:1744
+#: includes/cache/class-rlcp-admin.php:1926
 msgid "Unknown"
 msgstr "Unknown"
 
-#: includes/cache/class-rlcp-admin.php:1318
-#: includes/cache/class-rlcp-admin.php:1329
-#: includes/cache/class-rlcp-admin.php:1333
-#: includes/cache/class-rlcp-admin.php:1338
-#: includes/cache/class-rlcp-admin.php:1683
+#: includes/cache/class-rlcp-admin.php:1382
+#: includes/cache/class-rlcp-admin.php:1393
+#: includes/cache/class-rlcp-admin.php:1397
+#: includes/cache/class-rlcp-admin.php:1402
+#: includes/cache/class-rlcp-admin.php:1747
 msgid "On"
 msgstr "On"
 
-#: includes/cache/class-rlcp-admin.php:1318
-#: includes/cache/class-rlcp-admin.php:1329
-#: includes/cache/class-rlcp-admin.php:1331
-#: includes/cache/class-rlcp-admin.php:1333
-#: includes/cache/class-rlcp-admin.php:1336
-#: includes/cache/class-rlcp-admin.php:1338
-#: includes/cache/class-rlcp-admin.php:1686
+#: includes/cache/class-rlcp-admin.php:1382
+#: includes/cache/class-rlcp-admin.php:1393
+#: includes/cache/class-rlcp-admin.php:1395
+#: includes/cache/class-rlcp-admin.php:1397
+#: includes/cache/class-rlcp-admin.php:1400
+#: includes/cache/class-rlcp-admin.php:1402
+#: includes/cache/class-rlcp-admin.php:1750
 msgid "Off"
 msgstr "Off"
 
-#: includes/cache/class-rlcp-admin.php:1324
+#: includes/cache/class-rlcp-admin.php:1388
 msgid "Environment"
 msgstr "Environment"
 
-#: includes/cache/class-rlcp-admin.php:1324
+#: includes/cache/class-rlcp-admin.php:1388
 msgid "Production"
 msgstr "Production"
 
-#: includes/cache/class-rlcp-admin.php:1324
+#: includes/cache/class-rlcp-admin.php:1388
 msgid "Not production"
 msgstr "Not production"
 
-#: includes/cache/class-rlcp-admin.php:1325
-#: includes/cache/class-rlcp-admin.php:1691
+#: includes/cache/class-rlcp-admin.php:1389
+#: includes/cache/class-rlcp-admin.php:1755
 msgid "NGINX caching"
 msgstr "NGINX caching"
 
-#: includes/cache/class-rlcp-admin.php:1326
+#: includes/cache/class-rlcp-admin.php:1390
+#: includes/cache/class-rlcp-admin.php:2336
 msgid "Credentials"
 msgstr "Credentials"
 
-#: includes/cache/class-rlcp-admin.php:1326
+#: includes/cache/class-rlcp-admin.php:1390
 msgid "Configured"
 msgstr "Configured"
 
-#: includes/cache/class-rlcp-admin.php:1326
+#: includes/cache/class-rlcp-admin.php:1390
 msgid "Incomplete"
 msgstr "Incomplete"
 
-#: includes/cache/class-rlcp-admin.php:1327
+#: includes/cache/class-rlcp-admin.php:1391
 msgid "Token storage"
 msgstr "Token storage"
 
-#: includes/cache/class-rlcp-admin.php:1328
+#: includes/cache/class-rlcp-admin.php:1392
 msgid "Authentication"
 msgstr "Authentication"
 
-#: includes/cache/class-rlcp-admin.php:1329
+#: includes/cache/class-rlcp-admin.php:1393
 msgid "Automatic purge"
 msgstr "Automatic purge"
 
-#: includes/cache/class-rlcp-admin.php:1330
+#: includes/cache/class-rlcp-admin.php:1394
 msgid "Cache headers"
 msgstr "Cache headers"
 
-#: includes/cache/class-rlcp-admin.php:1332
+#: includes/cache/class-rlcp-admin.php:1396
 msgid "Managed"
 msgstr "Managed"
 
-#: includes/cache/class-rlcp-admin.php:1332
+#: includes/cache/class-rlcp-admin.php:1396
 msgid "Production only"
 msgstr "Production only"
 
-#: includes/cache/class-rlcp-admin.php:1333
+#: includes/cache/class-rlcp-admin.php:1397
 msgid "Script defer"
 msgstr "Script defer"
 
-#: includes/cache/class-rlcp-admin.php:1334
+#: includes/cache/class-rlcp-admin.php:1398
 msgid "Script delay"
 msgstr "Script delay"
 
-#: includes/cache/class-rlcp-admin.php:1335
+#: includes/cache/class-rlcp-admin.php:1399
 msgid "On (interaction only)"
 msgstr "On (interaction only)"
 
-#: includes/cache/class-rlcp-admin.php:1335
+#: includes/cache/class-rlcp-admin.php:1399
 msgid "On (interaction or +2.5 s)"
 msgstr "On (interaction or +2.5 s)"
 
-#: includes/cache/class-rlcp-admin.php:1337
+#: includes/cache/class-rlcp-admin.php:1401
 msgid "Inline snippets"
 msgstr "Inline snippets"
 
-#: includes/cache/class-rlcp-admin.php:1337
+#: includes/cache/class-rlcp-admin.php:1401
 msgid "Delayed"
 msgstr "Delayed"
 
-#: includes/cache/class-rlcp-admin.php:1337
+#: includes/cache/class-rlcp-admin.php:1401
 msgid "Untouched"
 msgstr "Untouched"
 
-#: includes/cache/class-rlcp-admin.php:1339
+#: includes/cache/class-rlcp-admin.php:1403
 msgid "Queue delay"
 msgstr "Queue delay"
 
 #. translators: %d: queue delay in seconds.
-#: includes/cache/class-rlcp-admin.php:1341
+#: includes/cache/class-rlcp-admin.php:1405
 #, php-format
 msgid "%d s"
 msgstr "%d s"
 
-#: includes/cache/class-rlcp-admin.php:1344
+#: includes/cache/class-rlcp-admin.php:1408
 msgid "Queued events"
 msgstr "Queued events"
 
-#: includes/cache/class-rlcp-admin.php:1345
+#: includes/cache/class-rlcp-admin.php:1409
 msgid "Next run"
 msgstr "Next run"
 
-#: includes/cache/class-rlcp-admin.php:1351
+#: includes/cache/class-rlcp-admin.php:1415
 msgid "Queue health"
 msgstr "Queue health"
 
-#: includes/cache/class-rlcp-admin.php:1352
+#: includes/cache/class-rlcp-admin.php:1416
 msgid "WP-Cron is disabled in wp-config"
 msgstr "WP-Cron is disabled in wp-config"
 
-#: includes/cache/class-rlcp-admin.php:1353
+#: includes/cache/class-rlcp-admin.php:1417
 msgid "Queued but unscheduled — check WP-Cron"
 msgstr "Queued but unscheduled — check WP-Cron"
 
-#: includes/cache/class-rlcp-admin.php:1359
+#: includes/cache/class-rlcp-admin.php:1423
 msgid "At a glance"
 msgstr "At a glance"
 
-#: includes/cache/class-rlcp-admin.php:1361
+#: includes/cache/class-rlcp-admin.php:1425
 msgid "Purging blocked"
 msgstr "Purging blocked"
 
-#: includes/cache/class-rlcp-admin.php:1363
+#: includes/cache/class-rlcp-admin.php:1427
 msgid "Needs setup"
 msgstr "Needs setup"
 
-#: includes/cache/class-rlcp-admin.php:1395
+#: includes/cache/class-rlcp-admin.php:1459
 msgid "Credentials are incomplete"
 msgstr "Credentials are incomplete"
 
-#: includes/cache/class-rlcp-admin.php:1396
+#: includes/cache/class-rlcp-admin.php:1460
 msgid "Add the cPanel URL, username, and API token, then save."
 msgstr "Add the cPanel URL, username, and API token, then save."
 
-#: includes/cache/class-rlcp-admin.php:1397
+#: includes/cache/class-rlcp-admin.php:1461
 msgid "Open the settings"
 msgstr "Open the settings"
 
-#: includes/cache/class-rlcp-admin.php:1401
+#: includes/cache/class-rlcp-admin.php:1465
 msgid "cPanel rejected the credentials"
 msgstr "cPanel rejected the credentials"
 
-#: includes/cache/class-rlcp-admin.php:1402
+#: includes/cache/class-rlcp-admin.php:1466
 msgid ""
 "Create a fresh API token in cPanel and paste it into the secret field. "
 "Password mode needs the cPanel account password, not the WordPress one."
@@ -905,15 +984,15 @@ msgstr ""
 "Create a fresh API token in cPanel and paste it into the secret field. "
 "Password mode needs the cPanel account password, not the WordPress one."
 
-#: includes/cache/class-rlcp-admin.php:1403
+#: includes/cache/class-rlcp-admin.php:1467
 msgid "Update the secret"
 msgstr "Update the secret"
 
-#: includes/cache/class-rlcp-admin.php:1407
+#: includes/cache/class-rlcp-admin.php:1471
 msgid "The NginxCaching module is missing"
 msgstr "The NginxCaching module is missing"
 
-#: includes/cache/class-rlcp-admin.php:1408
+#: includes/cache/class-rlcp-admin.php:1472
 msgid ""
 "This cPanel server does not expose the NginxCaching UAPI module. Ask the "
 "host to enable ea-nginx caching for this account."
@@ -921,11 +1000,11 @@ msgstr ""
 "This cPanel server does not expose the NginxCaching UAPI module. Ask the "
 "host to enable ea-nginx caching for this account."
 
-#: includes/cache/class-rlcp-admin.php:1413
+#: includes/cache/class-rlcp-admin.php:1477
 msgid "This cPanel build lacks that function"
 msgstr "This cPanel build lacks that function"
 
-#: includes/cache/class-rlcp-admin.php:1414
+#: includes/cache/class-rlcp-admin.php:1478
 msgid ""
 "The NginxCaching module exists but does not expose the requested function. "
 "Ask the host to update ea-nginx."
@@ -933,19 +1012,19 @@ msgstr ""
 "The NginxCaching module exists but does not expose the requested function. "
 "Ask the host to update ea-nginx."
 
-#: includes/cache/class-rlcp-admin.php:1419
+#: includes/cache/class-rlcp-admin.php:1483
 msgid "NGINX caching is off for this account"
 msgstr "NGINX caching is off for this account"
 
-#: includes/cache/class-rlcp-admin.php:1420
+#: includes/cache/class-rlcp-admin.php:1484
 msgid "Turn on NGINX caching for the domain in cPanel, then purge again."
 msgstr "Turn on NGINX caching for the domain in cPanel, then purge again."
 
-#: includes/cache/class-rlcp-admin.php:1425
+#: includes/cache/class-rlcp-admin.php:1489
 msgid "cPanel could not be reached"
 msgstr "cPanel could not be reached"
 
-#: includes/cache/class-rlcp-admin.php:1426
+#: includes/cache/class-rlcp-admin.php:1490
 msgid ""
 "Check the URL and port (usually 2083) and confirm the server can make "
 "outbound HTTPS requests to itself."
@@ -953,16 +1032,16 @@ msgstr ""
 "Check the URL and port (usually 2083) and confirm the server can make "
 "outbound HTTPS requests to itself."
 
-#: includes/cache/class-rlcp-admin.php:1427
-#: includes/cache/class-rlcp-admin.php:1433
+#: includes/cache/class-rlcp-admin.php:1491
+#: includes/cache/class-rlcp-admin.php:1497
 msgid "Check the URL"
 msgstr "Check the URL"
 
-#: includes/cache/class-rlcp-admin.php:1431
+#: includes/cache/class-rlcp-admin.php:1495
 msgid "Unexpected response from cPanel"
 msgstr "Unexpected response from cPanel"
 
-#: includes/cache/class-rlcp-admin.php:1432
+#: includes/cache/class-rlcp-admin.php:1496
 msgid ""
 "The endpoint answered with something that is not JSON. Make sure the URL "
 "points at the cPanel service and not at the website."
@@ -970,11 +1049,11 @@ msgstr ""
 "The endpoint answered with something that is not JSON. Make sure the URL "
 "points at the cPanel service and not at the website."
 
-#: includes/cache/class-rlcp-admin.php:1437
+#: includes/cache/class-rlcp-admin.php:1501
 msgid "Purging is blocked on this install"
 msgstr "Purging is blocked on this install"
 
-#: includes/cache/class-rlcp-admin.php:1438
+#: includes/cache/class-rlcp-admin.php:1502
 msgid ""
 "This is not the production site, so purges are refused to protect the live "
 "cache."
@@ -982,23 +1061,23 @@ msgstr ""
 "This is not the production site, so purges are refused to protect the live "
 "cache."
 
-#: includes/cache/class-rlcp-admin.php:1443
+#: includes/cache/class-rlcp-admin.php:1507
 msgid "A purge is already running"
 msgstr "A purge is already running"
 
-#: includes/cache/class-rlcp-admin.php:1444
+#: includes/cache/class-rlcp-admin.php:1508
 msgid "Wait a few seconds and try again."
 msgstr "Wait a few seconds and try again."
 
-#: includes/cache/class-rlcp-admin.php:1462
+#: includes/cache/class-rlcp-admin.php:1526
 msgid "Needs cPanel NGINX"
 msgstr "Needs cPanel NGINX"
 
-#: includes/cache/class-rlcp-admin.php:1463
+#: includes/cache/class-rlcp-admin.php:1527
 msgid "Cache purges and NGINX controls"
 msgstr "Cache purges and NGINX controls"
 
-#: includes/cache/class-rlcp-admin.php:1464
+#: includes/cache/class-rlcp-admin.php:1528
 msgid ""
 "Clear cache now, automatic purges, the admin bar link and WP-CLI purge need "
 "a cPanel account with the NginxCaching module (ea-nginx) enabled and valid "
@@ -1010,15 +1089,15 @@ msgstr ""
 "API credentials. Without it those actions are unavailable, but the rest of "
 "the plugin keeps working."
 
-#: includes/cache/class-rlcp-admin.php:1468
+#: includes/cache/class-rlcp-admin.php:1532
 msgid "Works on any host"
 msgstr "Works on any host"
 
-#: includes/cache/class-rlcp-admin.php:1469
+#: includes/cache/class-rlcp-admin.php:1533
 msgid "Script defer, delay scripts and async CSS"
 msgstr "Script defer, delay scripts and async CSS"
 
-#: includes/cache/class-rlcp-admin.php:1470
+#: includes/cache/class-rlcp-admin.php:1534
 msgid ""
 "These are WordPress output filters and work on any WordPress host, with or "
 "without NGINX or cPanel. Configure them in the Settings tab under Scripts "
@@ -1028,15 +1107,15 @@ msgstr ""
 "without NGINX or cPanel. Configure them in the Settings tab under Scripts "
 "and Async CSS. None of them requires cPanel credentials."
 
-#: includes/cache/class-rlcp-admin.php:1474
+#: includes/cache/class-rlcp-admin.php:1538
 msgid "Only with a shared cache"
 msgstr "Only with a shared cache"
 
-#: includes/cache/class-rlcp-admin.php:1475
+#: includes/cache/class-rlcp-admin.php:1539
 msgid "Front-end cache headers"
 msgstr "Front-end cache headers"
 
-#: includes/cache/class-rlcp-admin.php:1476
+#: includes/cache/class-rlcp-admin.php:1540
 msgid ""
 "Only useful when a shared cache reads these headers: cPanel NGINX, a CDN or "
 "another reverse proxy. Without one, leave it off in the Settings tab under "
@@ -1046,119 +1125,119 @@ msgstr ""
 "another reverse proxy. Without one, leave it off in the Settings tab under "
 "Cache Headers."
 
-#: includes/cache/class-rlcp-admin.php:1482
+#: includes/cache/class-rlcp-admin.php:1546
 msgid "Two independent feature sets"
 msgstr "Two independent feature sets"
 
-#: includes/cache/class-rlcp-admin.php:1485
+#: includes/cache/class-rlcp-admin.php:1549
 msgid ""
-"You can use the front-end features without cPanel or NGINX. Each group below "
-"works on its own."
+"You can use the front-end features without cPanel or NGINX. Each group below"
+" works on its own."
 msgstr ""
-"You can use the front-end features without cPanel or NGINX. Each group below "
-"works on its own."
+"You can use the front-end features without cPanel or NGINX. Each group below"
+" works on its own."
 
-#: includes/cache/class-rlcp-admin.php:1514
+#: includes/cache/class-rlcp-admin.php:1578
 msgid "Save cPanel credentials"
 msgstr "Save cPanel credentials"
 
-#: includes/cache/class-rlcp-admin.php:1515
+#: includes/cache/class-rlcp-admin.php:1579
 msgid "URL, username, and API token"
 msgstr "URL, username, and API token"
 
-#: includes/cache/class-rlcp-admin.php:1520
+#: includes/cache/class-rlcp-admin.php:1584
 msgid "Verify the connection"
 msgstr "Verify the connection"
 
 #. translators: %s: time ago
-#: includes/cache/class-rlcp-admin.php:1524
+#: includes/cache/class-rlcp-admin.php:1588
 #, php-format
 msgid "Checked %s ago — credentials and module confirmed"
 msgstr "Checked %s ago — credentials and module confirmed"
 
-#: includes/cache/class-rlcp-admin.php:1527
+#: includes/cache/class-rlcp-admin.php:1591
 msgid "Runs automatically when you save; re-check it any time"
 msgstr "Runs automatically when you save; re-check it any time"
 
-#: includes/cache/class-rlcp-admin.php:1532
+#: includes/cache/class-rlcp-admin.php:1596
 msgid "Enable automatic purges"
 msgstr "Enable automatic purges"
 
-#: includes/cache/class-rlcp-admin.php:1533
+#: includes/cache/class-rlcp-admin.php:1597
 msgid "Choose which events flush the cache"
 msgstr "Choose which events flush the cache"
 
 #. translators: %d: number of enabled triggers
-#: includes/cache/class-rlcp-admin.php:1553
+#: includes/cache/class-rlcp-admin.php:1617
 #, php-format
 msgid "Purge setup complete — %d events will queue a purge automatically."
 msgstr "Purge setup complete — %d events will queue a purge automatically."
 
-#: includes/cache/class-rlcp-admin.php:1564
+#: includes/cache/class-rlcp-admin.php:1628
 msgid "Finish setup for cache purges"
 msgstr "Finish setup for cache purges"
 
 #. translators: 1: completed checklist steps, 2: total checklist steps.
-#: includes/cache/class-rlcp-admin.php:1570
+#: includes/cache/class-rlcp-admin.php:1634
 #, php-format
 msgid "%1$d of %2$d"
 msgstr "%1$d of %2$d"
 
-#: includes/cache/class-rlcp-admin.php:1579
+#: includes/cache/class-rlcp-admin.php:1643
 msgid ""
-"This checklist only applies to cache purges. Script defer, Delay scripts and "
-"Async CSS can be used without cPanel credentials."
+"This checklist only applies to cache purges. Script defer, Delay scripts and"
+" Async CSS can be used without cPanel credentials."
 msgstr ""
-"This checklist only applies to cache purges. Script defer, Delay scripts and "
-"Async CSS can be used without cPanel credentials."
+"This checklist only applies to cache purges. Script defer, Delay scripts and"
+" Async CSS can be used without cPanel credentials."
 
-#: includes/cache/class-rlcp-admin.php:1589
+#: includes/cache/class-rlcp-admin.php:1653
 msgid "Do it"
 msgstr "Do it"
 
-#: includes/cache/class-rlcp-admin.php:1606
+#: includes/cache/class-rlcp-admin.php:1670
 msgid "wp-config constant"
 msgstr "wp-config constant"
 
-#: includes/cache/class-rlcp-admin.php:1608
+#: includes/cache/class-rlcp-admin.php:1672
 msgid "Encrypted (salts)"
 msgstr "Encrypted (salts)"
 
-#: includes/cache/class-rlcp-admin.php:1610
+#: includes/cache/class-rlcp-admin.php:1674
 msgid "Unreadable"
 msgstr "Unreadable"
 
-#: includes/cache/class-rlcp-admin.php:1695
+#: includes/cache/class-rlcp-admin.php:1759
 msgid ""
-"cPanel exposes only enable, disable, and clear for this module — there is no "
-"status endpoint, so this shows the last action applied from WordPress or a "
+"cPanel exposes only enable, disable, and clear for this module — there is no"
+" status endpoint, so this shows the last action applied from WordPress or a "
 "best-effort read of the local ea-nginx configuration."
 msgstr ""
-"cPanel exposes only enable, disable, and clear for this module — there is no "
-"status endpoint, so this shows the last action applied from WordPress or a "
+"cPanel exposes only enable, disable, and clear for this module — there is no"
+" status endpoint, so this shows the last action applied from WordPress or a "
 "best-effort read of the local ea-nginx configuration."
 
 #. translators: 1: enabled|disabled, 2: time ago
-#: includes/cache/class-rlcp-admin.php:1702
+#: includes/cache/class-rlcp-admin.php:1766
 #, php-format
 msgid "Last set to %1$s %2$s ago."
 msgstr "Last set to %1$s %2$s ago."
 
-#: includes/cache/class-rlcp-admin.php:1703
+#: includes/cache/class-rlcp-admin.php:1767
 #: includes/cache/class-rlcp-cli.php:214 includes/cache/class-rlcp-cli.php:215
 #: includes/cache/class-rlcp-cli.php:216 includes/cache/class-rlcp-cli.php:217
 #: includes/cache/class-rlcp-cli.php:219 includes/cache/class-rlcp-cli.php:220
 msgid "enabled"
 msgstr "enabled"
 
-#: includes/cache/class-rlcp-admin.php:1703
+#: includes/cache/class-rlcp-admin.php:1767
 #: includes/cache/class-rlcp-cli.php:214 includes/cache/class-rlcp-cli.php:215
 #: includes/cache/class-rlcp-cli.php:216 includes/cache/class-rlcp-cli.php:217
 #: includes/cache/class-rlcp-cli.php:219 includes/cache/class-rlcp-cli.php:220
 msgid "disabled"
 msgstr "disabled"
 
-#: includes/cache/class-rlcp-admin.php:1709
+#: includes/cache/class-rlcp-admin.php:1773
 msgid ""
 "Detected from the local ea-nginx configuration. This is a best-effort read; "
 "cPanel has no status endpoint."
@@ -1166,7 +1245,7 @@ msgstr ""
 "Detected from the local ea-nginx configuration. This is a best-effort read; "
 "cPanel has no status endpoint."
 
-#: includes/cache/class-rlcp-admin.php:1711
+#: includes/cache/class-rlcp-admin.php:1775
 msgid ""
 "Unknown: cPanel has no status endpoint for this module and the local ea-"
 "nginx configuration could not be read on this server. Use Enable or Disable "
@@ -1176,57 +1255,57 @@ msgstr ""
 "nginx configuration could not be read on this server. Use Enable or Disable "
 "above to record the state applied from WordPress."
 
-#: includes/cache/class-rlcp-admin.php:1715
+#: includes/cache/class-rlcp-admin.php:1779
 msgid "Applying…"
 msgstr "Applying…"
 
-#: includes/cache/class-rlcp-admin.php:1717
+#: includes/cache/class-rlcp-admin.php:1781
 msgid "NGINX caching state"
 msgstr "NGINX caching state"
 
-#: includes/cache/class-rlcp-admin.php:1718
+#: includes/cache/class-rlcp-admin.php:1782
 msgid "Enable"
 msgstr "Enable"
 
-#: includes/cache/class-rlcp-admin.php:1719
+#: includes/cache/class-rlcp-admin.php:1783
 msgid "Disable"
 msgstr "Disable"
 
-#: includes/cache/class-rlcp-admin.php:1723
+#: includes/cache/class-rlcp-admin.php:1787
 msgid "Save the cPanel credentials to control caching from here."
 msgstr "Save the cPanel credentials to control caching from here."
 
-#: includes/cache/class-rlcp-admin.php:1738
+#: includes/cache/class-rlcp-admin.php:1802
 msgid "No connection test has been run yet."
 msgstr "No connection test has been run yet."
 
-#: includes/cache/class-rlcp-admin.php:1758
+#: includes/cache/class-rlcp-admin.php:1822
 msgid "Reachable"
 msgstr "Reachable"
 
-#: includes/cache/class-rlcp-admin.php:1759
+#: includes/cache/class-rlcp-admin.php:1823
 msgid "Credentials accepted"
 msgstr "Credentials accepted"
 
-#: includes/cache/class-rlcp-admin.php:1760
+#: includes/cache/class-rlcp-admin.php:1824
 msgid "NginxCaching module"
 msgstr "NginxCaching module"
 
-#: includes/cache/class-rlcp-admin.php:1774
+#: includes/cache/class-rlcp-admin.php:1838
 msgid "pass"
 msgstr "pass"
 
-#: includes/cache/class-rlcp-admin.php:1775
+#: includes/cache/class-rlcp-admin.php:1839
 msgid "fail"
 msgstr "fail"
 
-#: includes/cache/class-rlcp-admin.php:1776
-#: includes/cache/class-rlcp-admin.php:1957
+#: includes/cache/class-rlcp-admin.php:1840
+#: includes/cache/class-rlcp-admin.php:2021
 msgid "unknown"
 msgstr "unknown"
 
 #. translators: %s: time ago
-#: includes/cache/class-rlcp-admin.php:1796
+#: includes/cache/class-rlcp-admin.php:1860
 #, php-format
 msgid ""
 "This check failed, but a purge succeeded %s ago — the module is working. Re-"
@@ -1236,198 +1315,256 @@ msgstr ""
 "run the check to refresh it."
 
 #. translators: 1: time ago, 2: HTTP code, 3: duration in ms
-#: includes/cache/class-rlcp-admin.php:1807
+#: includes/cache/class-rlcp-admin.php:1871
 #, php-format
 msgid "Checked %1$s ago · HTTP %2$s · %3$s ms"
 msgstr "Checked %1$s ago · HTTP %2$s · %3$s ms"
 
-#: includes/cache/class-rlcp-admin.php:1817
+#: includes/cache/class-rlcp-admin.php:1881
 msgid "Endpoint and response"
 msgstr "Endpoint and response"
 
-#: includes/cache/class-rlcp-admin.php:1834
+#: includes/cache/class-rlcp-admin.php:1898
 msgid "Not configured"
 msgstr "Not configured"
 
-#: includes/cache/class-rlcp-admin.php:1843
+#: includes/cache/class-rlcp-admin.php:1907
 msgid "Caching off"
 msgstr "Caching off"
 
-#: includes/cache/class-rlcp-admin.php:1854
+#: includes/cache/class-rlcp-admin.php:1918
 msgid "Check failed"
 msgstr "Check failed"
 
-#: includes/cache/class-rlcp-admin.php:1868
+#: includes/cache/class-rlcp-admin.php:1932
 msgid "Ready"
 msgstr "Ready"
 
-#: includes/cache/class-rlcp-admin.php:1875
+#: includes/cache/class-rlcp-admin.php:1939
 msgid "Healthy"
 msgstr "Healthy"
 
-#: includes/cache/class-rlcp-admin.php:1881
+#: includes/cache/class-rlcp-admin.php:1945
 msgid "Needs attention"
 msgstr "Needs attention"
 
-#: includes/cache/class-rlcp-admin.php:1896
+#: includes/cache/class-rlcp-admin.php:1960
 msgid "Succeeded"
 msgstr "Succeeded"
 
-#: includes/cache/class-rlcp-admin.php:1896
-#: includes/cache/class-rlcp-admin.php:1910
-#: includes/cache/class-rlcp-admin.php:2022
+#: includes/cache/class-rlcp-admin.php:1960
+#: includes/cache/class-rlcp-admin.php:1974
+#: includes/cache/class-rlcp-admin.php:2086
 msgid "Failed"
 msgstr "Failed"
 
-#: includes/cache/class-rlcp-admin.php:1897
+#: includes/cache/class-rlcp-admin.php:1961
 msgid "Not run yet"
 msgstr "Not run yet"
 
-#: includes/cache/class-rlcp-admin.php:1900
+#: includes/cache/class-rlcp-admin.php:1964
 msgid "Run a purge to confirm the cPanel connection end to end."
 msgstr "Run a purge to confirm the cPanel connection end to end."
 
-#: includes/cache/class-rlcp-admin.php:1908
+#: includes/cache/class-rlcp-admin.php:1972
 msgid "Last purge"
 msgstr "Last purge"
 
-#: includes/cache/class-rlcp-admin.php:1910
-#: includes/cache/class-rlcp-admin.php:2022
+#: includes/cache/class-rlcp-admin.php:1974
+#: includes/cache/class-rlcp-admin.php:2086
 msgid "OK"
 msgstr "OK"
 
-#: includes/cache/class-rlcp-admin.php:1935
-#: includes/cache/class-rlcp-admin.php:2009
+#: includes/cache/class-rlcp-admin.php:1999
+#: includes/cache/class-rlcp-admin.php:2073
 msgid "When"
 msgstr "When"
 
 #. translators: %s: human-readable time difference.
-#: includes/cache/class-rlcp-admin.php:1941
+#: includes/cache/class-rlcp-admin.php:2005
 #, php-format
 msgid "%s ago"
 msgstr "%s ago"
 
-#: includes/cache/class-rlcp-admin.php:1948
-#: includes/cache/class-rlcp-admin.php:2011
-#: includes/cache/class-rlcp-admin.php:2244
+#: includes/cache/class-rlcp-admin.php:2012
+#: includes/cache/class-rlcp-admin.php:2075
+#: includes/cache/class-rlcp-admin.php:2420
 msgid "HTTP"
 msgstr "HTTP"
 
-#: includes/cache/class-rlcp-admin.php:1952
-#: includes/cache/class-rlcp-admin.php:2069
-#: includes/cache/class-rlcp-admin.php:2108
-#: includes/cache/class-rlcp-admin.php:2158
+#: includes/cache/class-rlcp-admin.php:2016
+#: includes/cache/class-rlcp-admin.php:2133
+#: includes/cache/class-rlcp-admin.php:2172
+#: includes/cache/class-rlcp-admin.php:2222
 msgid "Duration"
 msgstr "Duration"
 
-#: includes/cache/class-rlcp-admin.php:1956
-#: includes/cache/class-rlcp-admin.php:2010
+#: includes/cache/class-rlcp-admin.php:2020
+#: includes/cache/class-rlcp-admin.php:2074
 msgid "Source"
 msgstr "Source"
 
-#: includes/cache/class-rlcp-admin.php:1962
+#: includes/cache/class-rlcp-admin.php:2026
 msgid "Technical details"
 msgstr "Technical details"
 
-#: includes/cache/class-rlcp-admin.php:1967
+#: includes/cache/class-rlcp-admin.php:2031
 msgid "No trigger context recorded."
 msgstr "No trigger context recorded."
 
-#: includes/cache/class-rlcp-admin.php:1969
+#: includes/cache/class-rlcp-admin.php:2033
 msgid "No response body recorded."
 msgstr "No response body recorded."
 
-#: includes/cache/class-rlcp-admin.php:1991
+#: includes/cache/class-rlcp-admin.php:2055
 msgid "Recent attempts"
 msgstr "Recent attempts"
 
 #. translators: %d: number of recorded attempts
-#: includes/cache/class-rlcp-admin.php:1996
+#: includes/cache/class-rlcp-admin.php:2060
 #, php-format
 msgid "%d recorded"
 msgstr "%d recorded"
 
-#: includes/cache/class-rlcp-admin.php:2004
+#: includes/cache/class-rlcp-admin.php:2068
 msgid "Nothing recorded yet. Manual and automatic purges will appear here."
 msgstr "Nothing recorded yet. Manual and automatic purges will appear here."
 
-#: includes/cache/class-rlcp-admin.php:2012
+#: includes/cache/class-rlcp-admin.php:2076
 msgid "Result"
 msgstr "Result"
 
-#: includes/cache/class-rlcp-admin.php:2067
-#: includes/cache/class-rlcp-admin.php:2086
-#: includes/cache/class-rlcp-admin.php:2105
-#: includes/cache/class-rlcp-admin.php:2156
+#: includes/cache/class-rlcp-admin.php:2131
+#: includes/cache/class-rlcp-admin.php:2150
+#: includes/cache/class-rlcp-admin.php:2169
+#: includes/cache/class-rlcp-admin.php:2220
 msgid "HTTP code"
 msgstr "HTTP code"
 
-#: includes/cache/class-rlcp-admin.php:2068
-#: includes/cache/class-rlcp-admin.php:2087
-#: includes/cache/class-rlcp-admin.php:2157
+#: includes/cache/class-rlcp-admin.php:2132
+#: includes/cache/class-rlcp-admin.php:2151
+#: includes/cache/class-rlcp-admin.php:2221
 msgid "Error class"
 msgstr "Error class"
 
-#: includes/cache/class-rlcp-admin.php:2104
-#: includes/cache/class-rlcp-admin.php:2243
+#: includes/cache/class-rlcp-admin.php:2168
+#: includes/cache/class-rlcp-admin.php:2419
 msgid "Endpoint"
 msgstr "Endpoint"
 
-#: includes/cache/class-rlcp-admin.php:2106
+#: includes/cache/class-rlcp-admin.php:2170
 msgid "Auth"
 msgstr "Auth"
 
-#: includes/cache/class-rlcp-admin.php:2106
+#: includes/cache/class-rlcp-admin.php:2170
 #: includes/cache/class-rlcp-cli.php:273
 msgid "accepted"
 msgstr "accepted"
 
-#: includes/cache/class-rlcp-admin.php:2106
+#: includes/cache/class-rlcp-admin.php:2170
 #: includes/cache/class-rlcp-cli.php:273
 msgid "rejected"
 msgstr "rejected"
 
-#: includes/cache/class-rlcp-admin.php:2107
+#: includes/cache/class-rlcp-admin.php:2171
 msgid "Module"
 msgstr "Module"
 
-#: includes/cache/class-rlcp-admin.php:2107
+#: includes/cache/class-rlcp-admin.php:2171
 #: includes/cache/class-rlcp-cli.php:274
 msgid "available"
 msgstr "available"
 
-#: includes/cache/class-rlcp-admin.php:2107
+#: includes/cache/class-rlcp-admin.php:2171
 #: includes/cache/class-rlcp-cli.php:274
 msgid "missing"
 msgstr "missing"
 
-#: includes/cache/class-rlcp-admin.php:2109
+#: includes/cache/class-rlcp-admin.php:2173
 msgid "Response"
 msgstr "Response"
 
-#: includes/cache/class-rlcp-admin.php:2131
+#: includes/cache/class-rlcp-admin.php:2195
 msgid "Purge Nginx Cache"
 msgstr "Purge Nginx Cache"
 
-#: includes/cache/class-rlcp-admin.php:2133
+#: includes/cache/class-rlcp-admin.php:2197
 msgid "Purge cPanel Nginx cache now"
 msgstr "Purge cPanel Nginx cache now"
 
-#: includes/cache/class-rlcp-admin.php:2145
+#: includes/cache/class-rlcp-admin.php:2209
 msgid "You are not allowed to purge the cache."
 msgstr "You are not allowed to purge the cache."
 
+#: includes/cache/class-rlcp-admin.php:2243
+msgid "You are not allowed to export these settings."
+msgstr "You are not allowed to export these settings."
+
+#: includes/cache/class-rlcp-admin.php:2252
+msgid "The settings could not be exported."
+msgstr "The settings could not be exported."
+
+#: includes/cache/class-rlcp-admin.php:2274
+msgid "You are not allowed to import settings."
+msgstr "You are not allowed to import settings."
+
+#: includes/cache/class-rlcp-admin.php:2284
+#: includes/cache/class-rlcp-transfer.php:125
+msgid "Please choose a JSON settings file to import."
+msgstr "Please choose a JSON settings file to import."
+
+#: includes/cache/class-rlcp-admin.php:2289
+#: includes/cache/class-rlcp-admin.php:2297
+#: includes/cache/class-rlcp-admin.php:2316
+msgid "The uploaded settings file could not be read."
+msgstr "The uploaded settings file could not be read."
+
+#. translators: %s: maximum file size, for example 256 KB.
+#: includes/cache/class-rlcp-admin.php:2306
+#: includes/cache/class-rlcp-transfer.php:133
+#, php-format
+msgid "The uploaded settings file is too large. Maximum size: %s."
+msgstr "The uploaded settings file is too large. Maximum size: %s."
+
+#. translators: %d: warning number.
+#: includes/cache/class-rlcp-admin.php:2332
+#, php-format
+msgid "Warning %d"
+msgstr "Warning %d"
+
+#: includes/cache/class-rlcp-admin.php:2336
+msgid ""
+"Credential fields in the file were ignored; your existing stored credential "
+"was kept."
+msgstr ""
+"Credential fields in the file were ignored; your existing stored credential "
+"was kept."
+
+#: includes/cache/class-rlcp-admin.php:2340
+msgid ""
+"Settings imported. Review the notes below; existing credentials were kept "
+"unchanged."
+msgstr ""
+"Settings imported. Review the notes below; existing credentials were kept "
+"unchanged."
+
+#: includes/cache/class-rlcp-admin.php:2342
+msgid ""
+"Settings imported successfully. Existing credentials were kept unchanged."
+msgstr ""
+"Settings imported successfully. Existing credentials were kept unchanged."
+
 #. translators: %s: connection check error message.
-#: includes/cache/class-rlcp-admin.php:2239
+#: includes/cache/class-rlcp-admin.php:2415
 #, php-format
 msgid "Settings saved, but the connection check failed: %s"
 msgstr "Settings saved, but the connection check failed: %s"
 
-#: includes/cache/class-rlcp-admin.php:2307
+#: includes/cache/class-rlcp-admin.php:2483
 msgid "NGINX cache purged."
 msgstr "NGINX cache purged."
 
-#: includes/cache/class-rlcp-admin.php:2307
+#: includes/cache/class-rlcp-admin.php:2483
 msgid "NGINX purge failed."
 msgstr "NGINX purge failed."
 
@@ -1601,7 +1738,8 @@ msgstr "Module: "
 msgid "Queue is empty."
 msgstr "Queue is empty."
 
-#. translators: 1: UTC timestamp, 2: trigger key, 3: reason key, 4: user login or guest.
+#. translators: 1: UTC timestamp, 2: trigger key, 3: reason key, 4: user login
+#. or guest.
 #: includes/cache/class-rlcp-cli.php:305
 #, php-format
 msgid "%1$s | trigger=%2$s | reason=%3$s | user=%4$s"
@@ -1712,7 +1850,8 @@ msgstr ""
 
 #: includes/cache/class-rlcp-client.php:498
 msgid "cPanel reachable, credentials accepted, NginxCaching module available."
-msgstr "cPanel reachable, credentials accepted, NginxCaching module available."
+msgstr ""
+"cPanel reachable, credentials accepted, NginxCaching module available."
 
 #: includes/cache/class-rlcp-client.php:501
 msgid "cPanel reachable, credentials accepted."
@@ -1779,12 +1918,12 @@ msgstr ""
 #: includes/cache/class-rlcp-settings.php:591
 msgid ""
 "The credential was not saved because it could not be encrypted. Define "
-"RLCP_KEY in wp-config.php, or make the account home directory writable, then "
-"save again."
+"RLCP_KEY in wp-config.php, or make the account home directory writable, then"
+" save again."
 msgstr ""
 "The credential was not saved because it could not be encrypted. Define "
-"RLCP_KEY in wp-config.php, or make the account home directory writable, then "
-"save again."
+"RLCP_KEY in wp-config.php, or make the account home directory writable, then"
+" save again."
 
 #: includes/cache/class-rlcp-settings.php:672
 msgid ""
@@ -1809,6 +1948,27 @@ msgid ""
 msgstr ""
 "Plain HTTP is enabled for the cPanel connection. Credentials can be read on "
 "the network; use https:// unless this is a private network."
+
+#: includes/cache/class-rlcp-transfer.php:142
+msgid "The uploaded file is not valid JSON."
+msgstr "The uploaded file is not valid JSON."
+
+#: includes/cache/class-rlcp-transfer.php:146
+msgid "This is not an RL Cache Performance settings export file."
+msgstr "This is not an RL Cache Performance settings export file."
+
+#: includes/cache/class-rlcp-transfer.php:150
+msgid "The settings file version is not supported."
+msgstr "The settings file version is not supported."
+
+#: includes/cache/class-rlcp-transfer.php:154
+#: includes/cache/class-rlcp-transfer.php:202
+msgid "The settings file does not contain any recognized settings."
+msgstr "The settings file does not contain any recognized settings."
+
+#: includes/cache/class-rlcp-transfer.php:267
+msgid "The settings file contains an invalid value that cannot be imported."
+msgstr "The settings file contains an invalid value that cannot be imported."
 
 #: includes/cache/class-rlcp-triggers.php:59
 msgid "Post, page, product, and custom post type saves"
@@ -1917,12 +2077,12 @@ msgstr "RL Cache Performance:"
 #: includes/functions.php:119
 msgid ""
 "the old cPanel NGINX Cache Manager plugin is still active. Deactivate it so "
-"the two plugins do not queue duplicate cache purges. Your settings have been "
-"copied; nothing is removed from the old plugin."
+"the two plugins do not queue duplicate cache purges. Your settings have been"
+" copied; nothing is removed from the old plugin."
 msgstr ""
 "the old cPanel NGINX Cache Manager plugin is still active. Deactivate it so "
-"the two plugins do not queue duplicate cache purges. Your settings have been "
-"copied; nothing is removed from the old plugin."
+"the two plugins do not queue duplicate cache purges. Your settings have been"
+" copied; nothing is removed from the old plugin."
 
 #: includes/functions.php:121
 msgid "Open Plugins"

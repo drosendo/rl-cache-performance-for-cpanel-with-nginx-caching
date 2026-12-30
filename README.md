@@ -30,7 +30,8 @@ It talks to the cPanel UAPI, so it needs no shell access, no cron job and no ser
 | **Delay scripts** | Opt-in loading of selected scripts on first user interaction or 2.5 s after load; optional interaction-only mode (no timer) and inline snippet delaying (Google Tag Manager loader, Google Sign-In tag). |
 | **Async CSS** | Opt-in non-blocking preload of selected stylesheets with an `onload` swap and a `noscript` fallback. |
 | **No lock-in** | One folder, no Composer, no build step, no external service. Deactivate and it is gone. |
-| **Tabbed settings screen** | Overview, Settings, Connection and Activity tabs; progressive enhancement (all fields work and show without JS). |
+| **Import / Export** | Download a JSON backup of the non-sensitive settings and import validated settings on another site. Credentials are never exported or imported; existing stored credentials stay untouched. |
+| **Tabbed settings screen** | Overview, Settings, Connection, Activity and Import / Export tabs; progressive enhancement (all fields work and show without JS). |
 
 ## How it works
 

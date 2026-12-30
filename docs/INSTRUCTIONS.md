@@ -308,6 +308,16 @@ Notes:
 - WordPress runs the same PHP that would decrypt the secret, so encryption protects database dumps and clones — not a compromised server.
 - Rotating the WordPress salts makes values encrypted with the derived key unreadable; the screen reports *"cannot decrypt"* and asks you to re-enter the credential.
 
+### Import and export settings
+
+**RL Cache → Import / Export** downloads a JSON backup of the plugin settings and restores it on the same or another site.
+
+- **Export** includes the cPanel URL and username, authentication method, SSL and HTTP options, automatic purge settings, cache header options, exclusions, script/CSS lists and trigger selection. Passwords, API tokens and stored credentials are never included. Treat the exported file as private because it contains the cPanel URL and username.
+- **Import** accepts only JSON files in the `rlcp-settings` format (maximum 256 KB). Values are type-checked, whitelisted to known non-sensitive settings and sanitized with the same rules as the Settings form before anything is saved.
+- **Credentials are never imported.** Any password, token or secret-like fields in an uploaded file are ignored. Your existing stored credential is preserved byte for byte and never overwritten by an import.
+- Status, history, cached state, locks and queued events are not part of the export or import.
+- Export a backup before importing because a successful import replaces the current settings.
+
 ## 13. Environments and staging
 
 **The plugin will not purge unless the site is production.** That is deliberate: cPanel accounts commonly serve both staging and live from one account, and therefore one NGINX cache. The front-end cache header policy is production-only for the same reason.
