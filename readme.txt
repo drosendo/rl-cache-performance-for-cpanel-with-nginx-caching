@@ -4,7 +4,7 @@ Tags: cache, nginx, cpanel, purge, performance
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,12 @@ The `NginxCaching` UAPI has no status endpoint. The plugin makes a best-effort r
 
 == Changelog ==
 
+= 1.0.2 =
+* Fixed: the Select all and Clear controls on Settings → Automatic Purge render correctly again.
+* Fixed: the Recent attempts table fits mobile screens without clipping.
+* Fixed: settings errors and action notices display below the branded header with readable contrast.
+* Accessibility: administrator notices are no longer injected into the dark header panel.
+
 = 1.0.1 =
 * Security: the generated encryption key file is only used when its path is outside the document root and is not a symlink; new key files are created owner-only from the start.
 * Security: `wp rlcp reset-config` now uses the production-environment guard, purge lock and status history.
@@ -121,6 +127,9 @@ The `NginxCaching` UAPI has no status endpoint. The plugin makes a best-effort r
 * No external update server, telemetry or third-party calls; bundled fonts with OFL licences.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Bug fix release: Automatic Purge controls, mobile Activity table and admin notice contrast.
 
 = 1.0.1 =
 Security hardening release. Update as soon as possible.

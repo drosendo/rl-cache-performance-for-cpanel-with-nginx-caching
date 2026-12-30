@@ -714,9 +714,9 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 						?>
 					</span>
 					<span class="rlcp-triggers__tools">
-						data-rlcp-select="all"><?php esc_html_e( 'Select all', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></button>
+						<button type="button" class="button-link" data-rlcp-select="all"><?php esc_html_e( 'Select all', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></button>
 						<span aria-hidden="true">·</span>
-						data-rlcp-select="none"><?php esc_html_e( 'Clear', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></button>
+						<button type="button" class="button-link" data-rlcp-select="none"><?php esc_html_e( 'Clear', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></button>
 					</span>
 				</div>
 
@@ -1107,6 +1107,8 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 						<?php endif; ?>
 					</div>
 				</header>
+
+				<hr class="wp-header-end">
 
 				<?php settings_errors(); ?>
 

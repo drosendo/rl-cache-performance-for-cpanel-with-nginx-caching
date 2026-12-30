@@ -1387,4 +1387,40 @@
 	.rlcp-tabs--page > .rlcp-tabs__list .rlcp-tab {
 		white-space: nowrap;
 	}
+
+	.rlcp-table {
+		table-layout: fixed;
+	}
+
+	.rlcp-table th,
+	.rlcp-table td {
+		box-sizing: border-box;
+		padding-right: 5px;
+		padding-left: 5px;
+		font-size: 12px;
+		overflow-wrap: anywhere;
+	}
+
+	.rlcp-table th {
+		font-size: 10px;
+	}
+
+	.rlcp-table th:nth-child(1),
+	.rlcp-table td:nth-child(1) {
+		width: 21%;
+	}
+
+	.rlcp-table th:nth-child(2),
+	.rlcp-table td:nth-child(2) {
+		width: 26%;
+	}
+
+	.rlcp-table th:nth-child(3),
+	.rlcp-table td:nth-child(3) {
+		width: 16%;
+	}
+
+	.rlcp-table .rlcp-code {
+		white-space: nowrap;
+	}
 }

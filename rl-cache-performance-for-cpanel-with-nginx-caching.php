@@ -3,7 +3,7 @@
  * Plugin Name:       RL Cache Performance for cPanel with NGINX Caching
  * Plugin URI:        https://rosendolabs.com
  * Description:       Purge the cPanel NGINX cache from WordPress, WP-CLI and automatic triggers, manage front-end cache headers, and opt in to script defer, delay scripts and async CSS.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires at least: 5.7
  * Requires PHP:      7.4
  * Author:            David Rosendo
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'RLCP_VERSION', '1.0.1' );
+define( 'RLCP_VERSION', '1.0.2' );
 define( 'RLCP_FILE', __FILE__ );
 define( 'RLCP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'RLCP_URL', plugin_dir_url( __FILE__ ) );
