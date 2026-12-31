@@ -35,6 +35,13 @@ if ( ! class_exists( 'RLCP_Scripts' ) ) {
 		private $has_delayed = false;
 
 		/**
+		 * Whether the delay loader markup was already printed.
+		 *
+		 * @var bool
+		 */
+		private $loader_printed = false;
+
+		/**
 		 * Initialise the script filters.
 		 *
 		 * @param RLCP_Settings $settings Settings store.
@@ -50,7 +57,8 @@ if ( ! class_exists( 'RLCP_Scripts' ) ) {
 		 */
 		public function register() {
 			add_filter( 'script_loader_tag', array( $this, 'filter_script_tag' ), 10, 3 );
-			add_action( 'wp_footer', array( $this, 'print_delay_loader' ), 1 );
+			// Footer scripts print on wp_footer priority 20; the loader must come after them.
+			add_action( 'wp_footer', array( $this, 'print_delay_loader' ), 999 );
 			add_action( 'template_redirect', array( $this, 'maybe_start_buffer' ), 0 );
 		}
 
@@ -417,9 +425,11 @@ RLCP_DELAY_LOADER;
 		 * @return void
 		 */
 		public function print_delay_loader() {
-			if ( ! $this->has_delayed ) {
+			if ( $this->loader_printed || ! $this->has_delayed ) {
 				return;
 			}
+
+			$this->loader_printed = true;
 
 			echo $this->get_loader_script(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}

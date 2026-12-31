@@ -490,6 +490,13 @@ if ( ! class_exists( 'RLCP_Settings' ) ) {
 				return '';
 			}
 
+			$host             = (string) $parts['host'];
+			$host_unbracketed = trim( $host, '[]' );
+
+			if ( ! filter_var( $host_unbracketed, FILTER_VALIDATE_IP ) && ! filter_var( $host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME ) ) {
+				return '';
+			}
+
 			$scheme = strtolower( $parts['scheme'] );
 
 			if ( ! in_array( $scheme, array( 'http', 'https' ), true ) ) {

@@ -60,6 +60,13 @@ if ( ! class_exists( 'RLCP_Triggers' ) ) {
 					'description' => __( 'Queues a purge when content is created or updated.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
 					'hooks'       => array(
 						array( 'save_post', 'on_save_post', 10, 3 ),
+						array( 'woocommerce_product_set_stock', 'on_woocommerce_product_change', 10, 1 ),
+						array( 'woocommerce_variation_set_stock', 'on_woocommerce_product_change', 10, 1 ),
+						array( 'woocommerce_product_set_stock_status', 'on_woocommerce_product_change', 10, 3 ),
+						array( 'woocommerce_variation_set_stock_status', 'on_woocommerce_product_change', 10, 3 ),
+						array( 'woocommerce_update_product', 'on_woocommerce_product_change', 10, 2 ),
+						array( 'woocommerce_update_product_variation', 'on_woocommerce_product_change', 10, 2 ),
+						array( 'woocommerce_product_object_updated_props', 'on_woocommerce_product_change', 10, 2 ),
 					),
 				),
 				'post_delete'       => array(
@@ -304,6 +311,65 @@ if ( ! class_exists( 'RLCP_Triggers' ) ) {
 					'post'       => $this->build_post_context( $post->ID, $post ),
 					'old_status' => (string) $old_status,
 					'new_status' => (string) $new_status,
+				)
+			);
+		}
+
+		/**
+		 * Handles WooCommerce product, variation, stock and price updates.
+		 *
+		 * @param mixed $product_or_id Product object or ID.
+		 * @param mixed $arg2         Optional second hook argument.
+		 * @param mixed $arg3         Optional third hook argument.
+		 * @return void
+		 */
+		public function on_woocommerce_product_change( $product_or_id = null, $arg2 = null, $arg3 = null ) {
+			$product = null;
+
+			if ( is_object( $product_or_id ) ) {
+				$product = $product_or_id;
+			} elseif ( is_object( $arg3 ) ) {
+				$product = $arg3;
+			} elseif ( is_object( $arg2 ) ) {
+				$product = $arg2;
+			}
+
+			$post_id = 0;
+
+			if ( is_object( $product ) && method_exists( $product, 'get_id' ) ) {
+				$post_id = (int) $product->get_id();
+
+				if ( method_exists( $product, 'get_parent_id' ) && $product->get_parent_id() > 0 ) {
+					$post_id = (int) $product->get_parent_id();
+				}
+			} elseif ( is_numeric( $product_or_id ) ) {
+				$post_id = (int) $product_or_id;
+
+				if ( function_exists( 'wc_get_product' ) ) {
+					$resolved = wc_get_product( $post_id );
+
+					if ( $resolved && method_exists( $resolved, 'get_parent_id' ) && $resolved->get_parent_id() > 0 ) {
+						$post_id = (int) $resolved->get_parent_id();
+					}
+				}
+			}
+
+			if ( $post_id <= 0 ) {
+				return;
+			}
+
+			$post = get_post( $post_id );
+
+			if ( ! $post ) {
+				return;
+			}
+
+			$this->purger->queue(
+				'post_save',
+				'woocommerce_product_change',
+				array(
+					'post'      => $this->build_post_context( $post_id, $post ),
+					'is_update' => true,
 				)
 			);
 		}

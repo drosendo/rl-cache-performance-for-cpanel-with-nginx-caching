@@ -45,20 +45,30 @@ if ( ! class_exists( 'RLCP_Purger' ) ) {
 		private $status;
 
 		/**
+		 * Disk cache engine.
+		 *
+		 * @var RLCP_Disk_Cache|null
+		 */
+		private $disk_cache;
+
+		/**
 		 * Initialise the purger.
 		 *
-		 * @param RLCP_Settings $settings Settings store.
-		 * @param RLCP_Client   $client   cPanel API client.
-		 * @param RLCP_Status   $status   Status store.
+		 * @param RLCP_Settings        $settings   Settings store.
+		 * @param RLCP_Client          $client     cPanel API client.
+		 * @param RLCP_Status          $status     Status store.
+		 * @param RLCP_Disk_Cache|null $disk_cache Disk cache engine.
 		 */
 		public function __construct(
 			RLCP_Settings $settings,
 			RLCP_Client $client,
-			RLCP_Status $status
+			RLCP_Status $status,
+			$disk_cache = null
 		) {
-			$this->settings = $settings;
-			$this->client   = $client;
-			$this->status   = $status;
+			$this->settings   = $settings;
+			$this->client     = $client;
+			$this->status     = $status;
+			$this->disk_cache = $disk_cache instanceof RLCP_Disk_Cache ? $disk_cache : null;
 		}
 
 		// ------------------------------------------------------------------
@@ -78,7 +88,14 @@ if ( ! class_exists( 'RLCP_Purger' ) ) {
 				return false;
 			}
 
-			if ( ! $this->settings->is_configured() ) {
+			$mode      = RLCP_Cache_Mode::detect( $this->settings, $this->status );
+			$disk_mode = RLCP_Cache_Mode::MODE_DISK === $mode['mode'];
+
+			if ( $disk_mode ) {
+				if ( ! $this->disk_cache || ! $this->disk_cache->is_active() ) {
+					return false;
+				}
+			} elseif ( ! $this->settings->is_configured() ) {
 				$this->report_missing_credentials( $trigger_key );
 
 				return false;
@@ -451,6 +468,36 @@ if ( ! class_exists( 'RLCP_Purger' ) ) {
 		 */
 		private function purge( $reason, array $contexts ) {
 			$context_summary = $this->build_context_summary( $reason, $contexts );
+			$mode            = RLCP_Cache_Mode::detect( $this->settings, $this->status );
+
+			if ( RLCP_Cache_Mode::MODE_DISK === $mode['mode'] && $this->disk_cache && $this->disk_cache->is_active() ) {
+				$result = $this->disk_cache->purge_for_contexts( $reason, $contexts );
+
+				$this->status->record(
+					array(
+						'success'         => ! empty( $result['ok'] ),
+						'reason'          => $reason,
+						'message'         => $result['message'],
+						'http_code'       => isset( $result['http_code'] ) ? (int) $result['http_code'] : 0,
+						'response_body'   => '',
+						'context_summary' => $context_summary,
+						'error_class'     => isset( $result['error_class'] ) ? $result['error_class'] : '',
+						'trigger'         => $this->last_trigger( $contexts ),
+						'duration_ms'     => isset( $result['duration_ms'] ) ? (int) $result['duration_ms'] : 0,
+					)
+				);
+
+				/**
+				 * Fires after a purge attempt.
+				 *
+				 * @param string $reason   Purge reason slug.
+				 * @param array  $contexts Batched purge contexts.
+				 * @param array  $result   Client result.
+				 */
+				do_action( 'rlcp_after_purge', $reason, $contexts, $result );
+
+				return $result;
+			}
 
 			if ( ! $this->environment_allows_purge() ) {
 				$result = array(
@@ -503,6 +550,15 @@ if ( ! class_exists( 'RLCP_Purger' ) ) {
 			} else {
 				rlcp_log( 'RL Cache Performance Cleared | ' . $context_summary );
 			}
+
+			/**
+			 * Fires after a purge attempt.
+			 *
+			 * @param string $reason   Purge reason slug.
+			 * @param array  $contexts Batched purge contexts.
+			 * @param array  $result   Client result.
+			 */
+			do_action( 'rlcp_after_purge', $reason, $contexts, $result );
 
 			return $result;
 		}

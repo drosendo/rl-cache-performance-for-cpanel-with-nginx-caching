@@ -16,13 +16,15 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 	 */
 	final class RLCP_Admin {
 
-		const PAGE_SLUG     = 'rl-cache-performance-for-cpanel-with-nginx-caching';
-		const ACTION_PURGE  = 'rlcp_purge';
-		const ACTION_TEST   = 'rlcp_test';
-		const ACTION_STATE  = 'rlcp_state';
-		const ACTION_EXPORT = 'rlcp_export';
-		const ACTION_IMPORT = 'rlcp_import';
-		const FLASH_KEY     = 'rlcp_flash_';
+		const PAGE_SLUG         = 'rl-cache-performance-for-cpanel-with-nginx-caching';
+		const RECOMMENDED_SLUG  = 'rlcp-recommended-settings';
+		const ACTION_PURGE      = 'rlcp_purge';
+		const ACTION_TEST       = 'rlcp_test';
+		const ACTION_STATE      = 'rlcp_state';
+		const ACTION_EXPORT     = 'rlcp_export';
+		const ACTION_IMPORT     = 'rlcp_import';
+		const ACTION_PAGE_CACHE = 'rlcp_page_cache';
+		const FLASH_KEY         = 'rlcp_flash_';
 
 		/**
 		 * Settings store.
@@ -53,25 +55,43 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 		private $status;
 
 		/**
+		 * Disk cache engine.
+		 *
+		 * @var RLCP_Disk_Cache|null
+		 */
+		private $disk_cache;
+
+		/**
+		 * Disk Cache statistics memoised for the current admin request.
+		 *
+		 * @var array|null
+		 */
+		private $disk_stats = null;
+
+		/**
 		 * Register admin hooks.
 		 *
-		 * @param RLCP_Settings $settings Settings store.
-		 * @param RLCP_Purger   $purger   Purge queue runner.
-		 * @param RLCP_Client   $client   cPanel API client.
-		 * @param RLCP_Status   $status   Status store.
+		 * @param RLCP_Settings   $settings Settings store.
+		 * @param RLCP_Purger     $purger   Purge queue runner.
+		 * @param RLCP_Client     $client     cPanel API client.
+		 * @param RLCP_Status     $status     Status store.
+		 * @param RLCP_Disk_Cache $disk_cache Disk cache engine.
 		 */
 		public function __construct(
 			RLCP_Settings $settings,
 			RLCP_Purger $purger,
 			RLCP_Client $client,
-			RLCP_Status $status
+			RLCP_Status $status,
+			$disk_cache = null
 		) {
-			$this->settings = $settings;
-			$this->purger   = $purger;
-			$this->client   = $client;
-			$this->status   = $status;
+			$this->settings   = $settings;
+			$this->purger     = $purger;
+			$this->client     = $client;
+			$this->status     = $status;
+			$this->disk_cache = $disk_cache instanceof RLCP_Disk_Cache ? $disk_cache : null;
 
 			add_action( 'admin_menu', array( $this, 'add_page' ) );
+			add_action( 'admin_menu', array( $this, 'maybe_redirect_legacy_urls' ), 100 );
 			add_action( 'admin_init', array( $this, 'maybe_redirect_legacy_page' ), 1 );
 			add_action( 'admin_init', array( $this, 'register_settings' ) );
 			add_action( 'admin_init', array( $this, 'maybe_handle_form_post' ), 5 );
@@ -80,6 +100,7 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 			add_action( 'admin_post_' . self::ACTION_PURGE, array( $this, 'handle_admin_bar_purge' ) );
 			add_action( 'admin_post_' . self::ACTION_EXPORT, array( $this, 'handle_export_settings' ) );
 			add_action( 'admin_post_' . self::ACTION_IMPORT, array( $this, 'handle_import_settings' ) );
+			add_action( 'admin_post_' . self::ACTION_PAGE_CACHE, array( $this, 'handle_page_cache_action' ) );
 			add_action( 'admin_notices', array( $this, 'render_flash_notice' ) );
 			add_action( 'update_option_' . RLCP_Settings::OPTION_NAME, array( $this, 'on_option_updated' ), 10, 2 );
 			add_action( 'add_option_' . RLCP_Settings::OPTION_NAME, array( $this, 'on_option_added' ), 10, 2 );
@@ -118,6 +139,37 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 		}
 
 		/**
+		 * Disk Cache statistics memoised for the current request.
+		 *
+		 * @return array|null
+		 */
+		private function disk_stats() {
+			if ( null === $this->disk_stats && $this->disk_cache ) {
+				$this->disk_stats = $this->disk_cache->stats();
+			}
+
+			return $this->disk_stats;
+		}
+
+		/**
+		 * Label for the admin bar clear-cache item, or an empty string when no
+		 * cache backend is available to clear.
+		 *
+		 * @return string
+		 */
+		private function clear_cache_menu_label() {
+			if ( $this->disk_cache && $this->disk_cache->is_active() ) {
+				return __( 'Clear Disk Cache', 'rl-cache-performance-for-cpanel-with-nginx-caching' );
+			}
+
+			if ( $this->settings->is_configured() ) {
+				return __( 'Clear NGINX Cache', 'rl-cache-performance-for-cpanel-with-nginx-caching' );
+			}
+
+			return '';
+		}
+
+		/**
 		 * Redirect old Settings and menu URLs to the top-level RL Cache menu.
 		 *
 		 * @return void
@@ -135,6 +187,8 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 
 			$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
+			$request_method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_text_field( wp_unslash( (string) $_SERVER['REQUEST_METHOD'] ) ) ) : 'GET';
+
 			if ( 'options-general.php' === $pagenow ) {
 				if ( ! in_array( $page, array( self::PAGE_SLUG, 'cpanel-nginx-cache' ), true ) ) {
 					return;
@@ -143,13 +197,94 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 				return;
 			}
 
+			if ( 'POST' === $request_method ) {
+				return;
+			}
+
+			wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE_SLUG ) );
+			exit;
+		}
+
+		/**
+		 * Redirect old recommended and tab URLs to the current screens.
+		 *
+		 * Runs on admin_menu before WordPress validates that the requested
+		 * admin page is registered.
+		 *
+		 * @return void
+		 */
+		public function maybe_redirect_legacy_urls() {
+			if ( ! is_admin() || ! current_user_can( 'manage_options' ) ) {
+				return;
+			}
+
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only legacy URL redirect.
+			$page           = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
 			$request_method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_text_field( wp_unslash( (string) $_SERVER['REQUEST_METHOD'] ) ) ) : 'GET';
 
 			if ( 'POST' === $request_method ) {
 				return;
 			}
 
-			wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE_SLUG ) );
+			if ( self::RECOMMENDED_SLUG === $page ) {
+				wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE_SLUG . '#rlcp-tab-recommended' ) );
+				exit;
+			}
+
+			if ( self::PAGE_SLUG !== $page ) {
+				return;
+			}
+
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only legacy tab redirect.
+			$legacy_tab = isset( $_GET['subtab'] ) ? sanitize_key( wp_unslash( (string) $_GET['subtab'] ) ) : '';
+			if ( '' === $legacy_tab ) {
+				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only legacy tab redirect.
+				$legacy_tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( (string) $_GET['tab'] ) ) : '';
+			}
+
+			if ( '' === $legacy_tab ) {
+				return;
+			}
+
+			$map = array(
+				'settings'             => 'rlcp-tab-connection',
+				'settings-api'         => 'rlcp-tab-connection',
+				'api'                  => 'rlcp-tab-connection',
+				'credentials'          => 'rlcp-tab-connection',
+				'connection'           => 'rlcp-tab-connection',
+				'page-cache'           => 'rlcp-tab-page_cache',
+				'page_cache'           => 'rlcp-tab-page_cache',
+				'settings-page_cache'  => 'rlcp-tab-page_cache',
+				'settings-purge'       => 'rlcp-settings-purge',
+				'purge'                => 'rlcp-settings-purge',
+				'automatic-purge'      => 'rlcp-settings-purge',
+				'settings-headers'     => 'rlcp-settings-headers',
+				'headers'              => 'rlcp-settings-headers',
+				'cache-headers'        => 'rlcp-settings-headers',
+				'settings-scripts'     => 'rlcp-settings-scripts',
+				'scripts'              => 'rlcp-settings-scripts',
+				'settings-async_css'   => 'rlcp-settings-async_css',
+				'async_css'            => 'rlcp-settings-async_css',
+				'async-css'            => 'rlcp-settings-async_css',
+				'css'                  => 'rlcp-settings-async_css',
+				'settings-preload'     => 'rlcp-tab-preload',
+				'preload'              => 'rlcp-tab-preload',
+				'settings-lcp_lazy'    => 'rlcp-tab-lcp_lazy',
+				'lcp_lazy'             => 'rlcp-tab-lcp_lazy',
+				'lcp-lazy'             => 'rlcp-tab-lcp_lazy',
+				'recommended'          => 'rlcp-tab-recommended',
+				'recommended-settings' => 'rlcp-tab-recommended',
+				'overview'             => 'rlcp-tab-overview',
+				'activity'             => 'rlcp-tab-activity',
+				'transfer'             => 'rlcp-tab-transfer',
+				'import-export'        => 'rlcp-tab-transfer',
+			);
+
+			if ( ! isset( $map[ $legacy_tab ] ) ) {
+				return;
+			}
+
+			wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE_SLUG . '#' . $map[ $legacy_tab ] ) );
 			exit;
 		}
 
@@ -230,6 +365,195 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 				$this->menu_icon(),
 				81
 			);
+		}
+
+		/**
+		 * Whether the Premium edition is running with an active licence.
+		 *
+		 * @return bool
+		 */
+		private function is_premium_active() {
+			if ( function_exists( 'rcpfcwnc_fs' ) ) {
+				$fs = rcpfcwnc_fs();
+
+				return is_object( $fs )
+					&& method_exists( $fs, 'is_premium' )
+					&& $fs->is_premium()
+					&& method_exists( $fs, 'can_use_premium_code' )
+					&& $fs->can_use_premium_code();
+			}
+
+			return false;
+		}
+
+		/**
+		 * Freemius in-plugin upgrade URL, or an empty string when unavailable.
+		 *
+		 * @return string
+		 */
+		private function premium_upgrade_url() {
+			if ( function_exists( 'rcpfcwnc_fs' ) && is_object( rcpfcwnc_fs() ) && method_exists( rcpfcwnc_fs(), 'get_upgrade_url' ) ) {
+				$url = (string) rcpfcwnc_fs()->get_upgrade_url();
+
+				if ( '' !== $url ) {
+					return $url;
+				}
+			}
+
+			return '';
+		}
+
+		/**
+		 * Button label for the Premium info panels and Overview card.
+		 *
+		 * @return string
+		 */
+		private function premium_upgrade_label() {
+			if ( function_exists( 'rcpfcwnc_fs' ) && is_object( rcpfcwnc_fs() ) ) {
+				$fs = rcpfcwnc_fs();
+
+				if ( method_exists( $fs, 'is_trial' ) && $fs->is_trial() ) {
+					return __( 'Renew licence', 'rl-cache-performance-for-cpanel-with-nginx-caching' );
+				}
+
+				if ( method_exists( $fs, '_get_license' ) ) {
+					$license = $fs->_get_license();
+
+					if ( is_object( $license ) && method_exists( $license, 'is_valid' ) && ! $license->is_valid() ) {
+						return __( 'Renew licence', 'rl-cache-performance-for-cpanel-with-nginx-caching' );
+					}
+				}
+			}
+
+			return __( 'Upgrade to Premium', 'rl-cache-performance-for-cpanel-with-nginx-caching' );
+		}
+
+		/**
+		 * Render the Premium info panel used for the three Premium tabs on sites
+		 * without an active Premium licence.
+		 *
+		 * @param string $key recommended|preload|lcp_lazy.
+		 * @return void
+		 */
+		private function render_premium_info_panel( $key ) {
+			$panels = array(
+				'recommended' => array(
+					'title'    => __( 'Recommended Settings', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					'lead'     => __( 'Scans your public CSS and JavaScript locally, previews a conservative optimisation profile and applies it only when you click Apply.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					'benefits' => array(
+						__( 'Local scan of the homepage and up to five public URLs you choose.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						__( 'Conservative protection rules for render-blocking CSS, forms, payments, WooCommerce, login, CAPTCHAs and cookie consent.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						__( 'Preview diff with the reason for every decision, editable exclusions and optional AI explanations through WordPress Connectors.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						__( 'One-click apply with an automatic snapshot, rollback on failure, up to ten restorable backups and optional PageSpeed comparisons.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					),
+					'image'    => 'preview-recommended.webp',
+					'alt'      => __( 'Recommended Settings premium screen with the performance overview, local scan preview and tracked pages.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+				),
+				'preload'     => array(
+					'title'    => __( 'Smart Cache Preload', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					'lead'     => __( 'Keeps the NGINX page cache warm by requesting your own public URLs after purges, content changes and on a schedule.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					'benefits' => array(
+						__( 'Builds a same-site URL queue from WordPress core, Yoast, Rank Math or SEOPress sitemaps, plus your homepage and selected post types and taxonomies.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						__( 'Warms pages in small batches after a full purge, after post or product updates and after approved comments, with an optional scheduled full re-warm.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						__( 'Records the HTTP response and cache status (MISS, HIT or BYPASS) for every request, with a last-results table and an errors filter.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						__( 'Uses Action Scheduler when available or WP-Cron otherwise, with a lock, a 10-second request timeout, no redirects and a stop after repeated server errors.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					),
+					'image'    => 'preview-preload.webp',
+					'alt'      => __( 'Smart Cache Preload premium screen with the warm-up status card, last results table and preload settings.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+				),
+				'lcp_lazy'    => array(
+					'title'    => __( 'LCP & Lazy Load Optimization', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					'lead'     => __( 'Improves Largest Contentful Paint and defers off-screen media using first-party browser signals.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					'benefits' => array(
+						__( 'A tiny anonymous beacon measures the LCP element on public cacheable pages without external services, cookies or personal data.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						__( 'Preloads the stored LCP image or background image, adds fetchpriority="high" and removes lazy loading from that image only.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						__( 'Adds native lazy loading to images and iframes below the fold while protecting LCP images, product galleries, sliders and your exclusion lists.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						__( 'Replaces YouTube and Vimeo iframes with a lightweight thumbnail and play button that loads the video only after a click.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					),
+					'image'    => 'preview-lcp.webp',
+					'alt'      => __( 'LCP & Lazy Load premium screen with the optimization toggles, exclusion lists and detected LCP data table.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+				),
+			);
+
+			if ( ! isset( $panels[ $key ] ) ) {
+				return;
+			}
+
+			$panel       = $panels[ $key ];
+			$upgrade_url = $this->premium_upgrade_url();
+			$label       = $this->premium_upgrade_label();
+			$preview_url = RLCP_URL . 'assets/admin/premium-previews/' . $panel['image'];
+			?>
+			<section class="rlcp-card rlcp-premium-intro rlcp-premium-tab-intro">
+				<div class="rlcp-card__head">
+					<h2 class="rlcp-card__title"><?php echo esc_html( $panel['title'] ); ?></h2>
+					<span class="rlcp-premium-badge"><?php esc_html_e( 'Premium', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></span>
+				</div>
+				<div class="rlcp-card__body">
+					<p class="rlcp-premium-intro__lead"><?php echo esc_html( $panel['lead'] ); ?></p>
+					<ul class="rlcp-premium-list">
+						<?php foreach ( $panel['benefits'] as $benefit ) : ?>
+							<li><?php echo esc_html( $benefit ); ?></li>
+						<?php endforeach; ?>
+					</ul>
+					<div class="rlcp-premium-preview">
+						<?php if ( '' !== $upgrade_url ) : ?>
+							<a class="rlcp-premium-preview-link" href="<?php echo esc_url( $upgrade_url ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: premium feature name. */ __( 'Upgrade to unlock %s', 'rl-cache-performance-for-cpanel-with-nginx-caching' ), $panel['title'] ) ); ?>">
+						<?php else : ?>
+							<span class="rlcp-premium-preview-link">
+						<?php endif; ?>
+							<img class="rlcp-premium-preview__image" src="<?php echo esc_url( $preview_url ); ?>" alt="<?php echo esc_attr( $panel['alt'] ); ?>" width="1200" height="936" loading="lazy" decoding="async" />
+							<span class="rlcp-premium-preview__overlay" aria-hidden="true">
+								<span class="rlcp-premium-preview__lock">
+									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+								</span>
+								<span class="rlcp-premium-preview__label"><?php esc_html_e( 'Available in Premium', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></span>
+							</span>
+						<?php if ( '' !== $upgrade_url ) : ?>
+							</a>
+						<?php else : ?>
+							</span>
+						<?php endif; ?>
+					</div>
+					<?php if ( '' !== $upgrade_url ) : ?>
+						<p class="rlcp-premium-intro__action">
+							<a class="button button-primary rlcp-btn rlcp-btn--primary" href="<?php echo esc_url( $upgrade_url ); ?>"><?php echo esc_html( $label ); ?></a>
+						</p>
+					<?php endif; ?>
+				</div>
+			</section>
+			<?php
+		}
+
+		/**
+		 * Small Premium card on the Overview tab for sites without a licence.
+		 *
+		 * @return void
+		 */
+		private function render_premium_overview_card() {
+			$upgrade_url = $this->premium_upgrade_url();
+			$label       = $this->premium_upgrade_label();
+			?>
+			<section class="rlcp-card rlcp-premium-overview-card">
+				<div class="rlcp-card__head">
+					<h2 class="rlcp-card__title"><?php esc_html_e( 'Premium features', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></h2>
+					<span class="rlcp-premium-badge"><?php esc_html_e( 'Premium', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></span>
+				</div>
+				<div class="rlcp-card__body">
+					<p class="rlcp-premium-overview-card__lead"><?php esc_html_e( 'More optimisation tools are available in the Premium edition. The free features above remain unlimited.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
+					<ul class="rlcp-premium-list">
+						<li><strong><?php esc_html_e( 'Recommended Settings', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></strong> — <?php esc_html_e( 'local scan, conservative profile preview, one-click apply with snapshot, backups and optional PageSpeed checks.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></li>
+						<li><strong><?php esc_html_e( 'Preload', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></strong> — <?php esc_html_e( 'keeps the NGINX cache warm from your own sitemap, after purges and on a schedule.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></li>
+						<li><strong><?php esc_html_e( 'LCP & Lazy Load', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></strong> — <?php esc_html_e( 'measures the LCP element on this site, preloads it and lazy-loads below-the-fold media.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></li>
+					</ul>
+					<?php if ( '' !== $upgrade_url ) : ?>
+						<p class="rlcp-premium-overview-card__action">
+							<a class="button button-primary rlcp-btn rlcp-btn--primary" href="<?php echo esc_url( $upgrade_url ); ?>"><?php echo esc_html( $label ); ?></a>
+						</p>
+					<?php endif; ?>
+				</div>
+			</section>
+			<?php
 		}
 
 		/**
@@ -380,8 +704,11 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 		 * @return void
 		 */
 		public function enqueue_assets( $hook_suffix ) {
-			if ( 'toplevel_page_' . self::PAGE_SLUG !== $hook_suffix ) {
-				return;
+			$is_plugin_screen = ( 'toplevel_page_' . self::PAGE_SLUG === $hook_suffix );
+			$screen           = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+			if ( ! $is_plugin_screen && $screen && ! empty( $screen->id ) && false !== strpos( (string) $screen->id, self::RECOMMENDED_SLUG ) ) {
+				$is_plugin_screen = true;
 			}
 
 			$dir = defined( 'RLCP_DIR' ) ? RLCP_DIR : get_stylesheet_directory();
@@ -405,6 +732,10 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 				file_exists( $dir . $brand_css ) ? (string) filemtime( $dir . $brand_css ) : RLCP_VERSION
 			);
 
+			if ( ! $is_plugin_screen ) {
+				return;
+			}
+
 			wp_enqueue_script(
 				'rlcp-admin',
 				$uri . $js,
@@ -424,6 +755,60 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 					'showSecret'    => __( 'Show secret', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
 					'hideSecret'    => __( 'Hide secret', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
 					'working'       => __( 'Working…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					'live'          => array(
+						'progressLabel'        => __( 'Action progress', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						'done'                 => __( 'Done', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						'errorTitle'           => __( 'Action failed', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						'networkError'         => __( 'Network error while processing the request. Please try again.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						'partialError'         => __( 'The action finished with errors. Check the notice above.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						'scanTitle'            => __( 'Local scan', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						'scanMessages'         => array(
+							__( 'Scanning local pages…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+							__( 'Fetching public HTML…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+							__( 'Reading styles and scripts…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						),
+						'applyTitle'           => __( 'Applying profile', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						'applyMessages'        => array(
+							__( 'Saving snapshot…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+							__( 'Applying optimisation settings…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+							__( 'Warming pages…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						),
+						'restoreTitle'         => __( 'Restoring snapshot', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						'restoreMessages'      => array(
+							__( 'Restoring optimisation settings…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+							__( 'Clearing cache…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						),
+						'aiTitle'              => __( 'AI assistant', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						'aiSendMessages'       => array(
+							__( 'Sending preview to the AI provider…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+							__( 'Waiting for the AI response…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						),
+						'aiPrepareMessage'     => __( 'Preparing request preview…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						'aiOptimiseTitle'      => __( 'Let AI optimise', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						'aiOptimiseMessages'   => array(
+							__( 'Sending scan to the AI provider…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+							__( 'Waiting for AI recommendations…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+							__( 'Validating recommendations…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						),
+						'rescanTitle'          => __( 'Page re-test', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						'rescanMessages'       => array(
+							__( 'Re-testing page…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+							__( 'Reading styles and scripts…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						),
+						'exclusionsTitle'      => __( 'Exclusions', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						'savingExclusions'     => __( 'Saving exclusions…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						'pagespeedTitle'       => __( 'PageSpeed verification', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						'savingMetrics'        => __( 'Saving metrics…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						'pagespeedKeyTitle'    => __( 'PageSpeed API key', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						'savingPagespeedKey'   => __( 'Saving PageSpeed API key…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						'pagespeedRunTitle'    => __( 'Running PageSpeed test', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						'pagespeedRunMessages' => array(
+							__( 'Sending public URL to Google PageSpeed Insights…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+							__( 'Waiting for Google analysis…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+							__( 'Saving PageSpeed metrics…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						),
+						'updating'             => __( 'Updating…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					),
 				)
 			);
 		}
@@ -440,7 +825,7 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 		public function render_api_section_intro() {
 			$text = sprintf(
 				/* translators: 1: cPanel UAPI module name, 2: opening strong tag, 3: closing strong tag. */
-				esc_html__( 'Credentials for the cPanel %1$s UAPI. That module only supports enable, disable, clear, and configuration reset — there is no status endpoint and no per-URL purge, so this screen tracks the state it applied itself. An API token is preferred over a password. %2$sThese credentials are only needed for cache purges:%3$s Script defer, Delay scripts and Async CSS work without cPanel or NGINX.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+				esc_html__( 'Credentials for the cPanel %1$s UAPI. That module only supports enable, disable, clear, and configuration reset — there is no status endpoint and no per-URL purge, so this screen tracks the state it applied itself. An API token is preferred over a password. %2$sThese credentials are only needed for cache purges:%3$s Script defer, Delay scripts and CSS optimisation work without cPanel or NGINX.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
 				'<code>NginxCaching</code>',
 				'<strong>',
 				'</strong>'
@@ -462,6 +847,8 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 			);
 
 			echo wp_kses_post( '<p>' . $text . '</p>' );
+
+			$this->render_nginx_requirements_note();
 		}
 
 		/**
@@ -485,8 +872,9 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 		 * @return void
 		 */
 		public function render_url_field() {
+			echo '<label class="screen-reader-text" for="rlcp_cpanel_url">' . esc_html__( 'cPanel URL', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) . '</label>';
 			printf(
-				'<input type="text" id="rlcp_cpanel_url" name="%1$s[rlcp_cpanel_url]" value="%2$s" class="regular-text" placeholder="https://server.hostname.com:2083" />',
+				'<input form="rlcp-settings-form" type="text" id="rlcp_cpanel_url" name="%1$s[rlcp_cpanel_url]" value="%2$s" class="regular-text" placeholder="https://server.hostname.com:2083" />',
 				esc_attr( RLCP_Settings::OPTION_NAME ),
 				esc_attr( (string) $this->settings->get( 'rlcp_cpanel_url' ) )
 			);
@@ -499,8 +887,9 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 		 * @return void
 		 */
 		public function render_username_field() {
+			echo '<label class="screen-reader-text" for="rlcp_cpanel_username">' . esc_html__( 'cPanel account username', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) . '</label>';
 			printf(
-				'<input type="text" id="rlcp_cpanel_username" name="%1$s[rlcp_cpanel_username]" value="%2$s" class="regular-text" autocomplete="off" />',
+				'<input form="rlcp-settings-form" type="text" id="rlcp_cpanel_username" name="%1$s[rlcp_cpanel_username]" value="%2$s" class="regular-text" autocomplete="off" />',
 				esc_attr( RLCP_Settings::OPTION_NAME ),
 				esc_attr( (string) $this->settings->get( 'rlcp_cpanel_username' ) )
 			);
@@ -521,14 +910,14 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 			<fieldset class="rlcp-radio-group">
 				<legend class="screen-reader-text"><?php esc_html_e( 'Authentication method', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></legend>
 				<label>
-					<input type="radio" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( RLCP_Settings::AUTH_API_TOKEN ); ?>" <?php checked( $current, RLCP_Settings::AUTH_API_TOKEN ); ?> />
+					<input form="rlcp-settings-form" type="radio" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( RLCP_Settings::AUTH_API_TOKEN ); ?>" <?php checked( $current, RLCP_Settings::AUTH_API_TOKEN ); ?> />
 					<span>
 						<strong><?php esc_html_e( 'API token', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></strong> — <?php esc_html_e( 'recommended', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?>
 						<span class="rlcp-field__hint"><?php esc_html_e( 'Create one in cPanel → Security → Manage API Tokens and give it the Nginx Caching feature.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></span>
 					</span>
 				</label>
 				<label>
-					<input type="radio" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( RLCP_Settings::AUTH_PASSWORD ); ?>" <?php checked( $current, RLCP_Settings::AUTH_PASSWORD ); ?> />
+					<input form="rlcp-settings-form" type="radio" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( RLCP_Settings::AUTH_PASSWORD ); ?>" <?php checked( $current, RLCP_Settings::AUTH_PASSWORD ); ?> />
 					<span>
 						<strong><?php esc_html_e( 'Password', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></strong> — <?php esc_html_e( 'legacy fallback', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?>
 						<span class="rlcp-field__hint"><?php esc_html_e( 'Basic authentication, for cPanel accounts without API token support.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></span>
@@ -571,7 +960,9 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 			}
 			?>
 			<div class="rlcp-input-row">
+				<label class="screen-reader-text" for="rlcp_cpanel_password"><?php esc_html_e( 'Password / API Token', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></label>
 				<input
+					form="rlcp-settings-form"
 					type="password"
 					id="rlcp_cpanel_password"
 					name="<?php echo esc_attr( $name ); ?>[rlcp_cpanel_password]"
@@ -596,7 +987,7 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 				<p class="rlcp-secret-state">
 					<span class="rlcp-pill rlcp-pill--<?php echo esc_attr( $badges[ $source ][0] ); ?>"><?php echo esc_html( $badges[ $source ][1] ); ?></span>
 					<label class="rlcp-check">
-						<input type="checkbox" name="<?php echo esc_attr( $name ); ?>[rlcp_cpanel_clear_secret]" value="1" />
+						<input form="rlcp-settings-form" type="checkbox" name="<?php echo esc_attr( $name ); ?>[rlcp_cpanel_clear_secret]" value="1" />
 						<?php esc_html_e( 'Remove the stored secret', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?>
 					</label>
 				</p>
@@ -656,7 +1047,7 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 		 */
 		public function render_verify_ssl_field() {
 			printf(
-				'<label class="rlcp-check"><input type="checkbox" id="rlcp_cpanel_verify_ssl" name="%1$s[rlcp_cpanel_verify_ssl]" value="1" %2$s /> <span>%3$s</span></label><p class="rlcp-field__hint">%4$s</p>',
+				'<label class="rlcp-check"><input form="rlcp-settings-form" type="checkbox" id="rlcp_cpanel_verify_ssl" name="%1$s[rlcp_cpanel_verify_ssl]" value="1" %2$s /> <span>%3$s</span></label><p class="rlcp-field__hint">%4$s</p>',
 				esc_attr( RLCP_Settings::OPTION_NAME ),
 				checked( ! empty( $this->settings->get( 'rlcp_cpanel_verify_ssl' ) ), true, false ),
 				esc_html__( 'Verify the cPanel SSL certificate during purge requests.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
@@ -671,7 +1062,7 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 		 */
 		public function render_allow_http_field() {
 			printf(
-				'<label class="rlcp-check"><input type="checkbox" id="rlcp_cpanel_allow_http" name="%1$s[rlcp_cpanel_allow_http]" value="1" %2$s /> <span>%3$s</span></label><p class="rlcp-field__hint">%4$s</p>',
+				'<label class="rlcp-check"><input form="rlcp-settings-form" type="checkbox" id="rlcp_cpanel_allow_http" name="%1$s[rlcp_cpanel_allow_http]" value="1" %2$s /> <span>%3$s</span></label><p class="rlcp-field__hint">%4$s</p>',
 				esc_attr( RLCP_Settings::OPTION_NAME ),
 				checked( ! empty( $this->settings->get( 'rlcp_cpanel_allow_http' ) ), true, false ),
 				esc_html__( 'Allow an http:// cPanel URL. Not recommended.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
@@ -764,6 +1155,7 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 		public function render_queue_delay_field() {
 			?>
 			<div class="rlcp-input-row">
+				<label class="screen-reader-text" for="rlcp_queue_delay"><?php esc_html_e( 'Background Queue Delay', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></label>
 				<input type="number" id="rlcp_queue_delay" min="5" max="300" step="1" name="<?php echo esc_attr( RLCP_Settings::OPTION_NAME ); ?>[rlcp_queue_delay]" value="<?php echo esc_attr( (string) (int) $this->settings->get( 'rlcp_queue_delay', 15 ) ); ?>" class="small-text" />
 				<span class="rlcp-field__hint"><?php esc_html_e( 'seconds — changes inside this window are batched into a single purge request.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></span>
 			</div>
@@ -792,6 +1184,7 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 		 */
 		public function render_cache_excluded_paths_field() {
 			?>
+			<label class="screen-reader-text" for="rlcp_excluded_paths"><?php esc_html_e( 'Excluded Paths', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></label>
 			<textarea id="rlcp_excluded_paths" name="<?php echo esc_attr( RLCP_Settings::OPTION_NAME ); ?>[rlcp_excluded_paths]" rows="10" cols="60" class="large-text code"><?php echo esc_textarea( (string) $this->settings->get( 'rlcp_excluded_paths', '' ) ); ?></textarea>
 			<p class="rlcp-field__hint">
 				<?php
@@ -811,6 +1204,7 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 		 */
 		public function render_cache_excluded_page_ids_field() {
 			?>
+			<label class="screen-reader-text" for="rlcp_excluded_page_ids"><?php esc_html_e( 'Excluded Page IDs', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></label>
 			<textarea id="rlcp_excluded_page_ids" name="<?php echo esc_attr( RLCP_Settings::OPTION_NAME ); ?>[rlcp_excluded_page_ids]" rows="6" cols="60" class="large-text code"><?php echo esc_textarea( (string) $this->settings->get( 'rlcp_excluded_page_ids', '' ) ); ?></textarea>
 			<p class="rlcp-field__hint"><?php echo esc_html__( 'One page ID per line (commas are accepted too). Matching singular pages always receive no-store.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
 			<?php
@@ -824,6 +1218,7 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 		public function render_cache_max_age_field() {
 			?>
 			<div class="rlcp-input-row">
+				<label class="screen-reader-text" for="rlcp_cache_max_age"><?php esc_html_e( 'Public Max-Age', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></label>
 				<input type="number" id="rlcp_cache_max_age" min="0" max="86400" step="1" name="<?php echo esc_attr( RLCP_Settings::OPTION_NAME ); ?>[rlcp_cache_max_age]" value="<?php echo esc_attr( (string) (int) $this->settings->get( 'rlcp_cache_max_age', 0 ) ); ?>" class="small-text" />
 				<span class="rlcp-field__hint"><?php echo wp_kses( __( 'seconds — <code>0</code> lets cPanel use its configured TTL (normally 60 minutes). Set a value only if you need an explicit <code>Cache-Control: public, max-age</code> header.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ), array( 'code' => array() ) ); ?></span>
 			</div>
@@ -867,6 +1262,7 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 		 */
 		public function render_defer_script_handles_field() {
 			?>
+			<label class="screen-reader-text" for="rlcp_defer_script_handles"><?php esc_html_e( 'Script Handles', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></label>
 			<textarea id="rlcp_defer_script_handles" name="<?php echo esc_attr( RLCP_Settings::OPTION_NAME ); ?>[rlcp_defer_script_handles]" rows="6" cols="60" class="large-text code"><?php echo esc_textarea( (string) $this->settings->get( 'rlcp_defer_script_handles', '' ) ); ?></textarea>
 			<?php
 			$hint = sprintf(
@@ -887,6 +1283,7 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 		 */
 		public function render_defer_script_urls_field() {
 			?>
+			<label class="screen-reader-text" for="rlcp_defer_script_urls"><?php esc_html_e( 'Script URL Fragments', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></label>
 			<textarea id="rlcp_defer_script_urls" name="<?php echo esc_attr( RLCP_Settings::OPTION_NAME ); ?>[rlcp_defer_script_urls]" rows="6" cols="60" class="large-text code"><?php echo esc_textarea( (string) $this->settings->get( 'rlcp_defer_script_urls', '' ) ); ?></textarea>
 			<?php
 			$hint = sprintf(
@@ -922,6 +1319,7 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 		 */
 		public function render_delay_script_handles_field() {
 			?>
+			<label class="screen-reader-text" for="rlcp_delay_script_handles"><?php esc_html_e( 'Delay Script Handles', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></label>
 			<textarea id="rlcp_delay_script_handles" name="<?php echo esc_attr( RLCP_Settings::OPTION_NAME ); ?>[rlcp_delay_script_handles]" rows="5" cols="60" class="large-text code"><?php echo esc_textarea( (string) $this->settings->get( 'rlcp_delay_script_handles', '' ) ); ?></textarea>
 			<?php
 			$hint = sprintf(
@@ -942,6 +1340,7 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 		 */
 		public function render_delay_script_urls_field() {
 			?>
+			<label class="screen-reader-text" for="rlcp_delay_script_urls"><?php esc_html_e( 'Delay Script URL Fragments', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></label>
 			<textarea id="rlcp_delay_script_urls" name="<?php echo esc_attr( RLCP_Settings::OPTION_NAME ); ?>[rlcp_delay_script_urls]" rows="5" cols="60" class="large-text code"><?php echo esc_textarea( (string) $this->settings->get( 'rlcp_delay_script_urls', '' ) ); ?></textarea>
 			<?php
 			$hint = sprintf(
@@ -1022,6 +1421,7 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 		 */
 		public function render_async_style_handles_field() {
 			?>
+			<label class="screen-reader-text" for="rlcp_async_style_handles"><?php esc_html_e( 'Style Handles', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></label>
 			<textarea id="rlcp_async_style_handles" name="<?php echo esc_attr( RLCP_Settings::OPTION_NAME ); ?>[rlcp_async_style_handles]" rows="8" cols="60" class="large-text code"><?php echo esc_textarea( (string) $this->settings->get( 'rlcp_async_style_handles', '' ) ); ?></textarea>
 			<?php
 			$hint = sprintf(
@@ -1042,6 +1442,7 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 		 */
 		public function render_async_style_urls_field() {
 			?>
+			<label class="screen-reader-text" for="rlcp_async_style_urls"><?php esc_html_e( 'Style URL Fragments', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></label>
 			<textarea id="rlcp_async_style_urls" name="<?php echo esc_attr( RLCP_Settings::OPTION_NAME ); ?>[rlcp_async_style_urls]" rows="5" cols="60" class="large-text code"><?php echo esc_textarea( (string) $this->settings->get( 'rlcp_async_style_urls', '' ) ); ?></textarea>
 			<?php
 			$hint = sprintf(
@@ -1068,15 +1469,115 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 				return;
 			}
 
-			$status = $this->status->last();
-			$test   = $this->status->last_test();
-			$state  = $this->status_state( $status );
-			$tabs   = array(
-				'overview'   => __( 'Overview', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
-				'settings'   => __( 'Settings', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
-				'connection' => __( 'Connection', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
-				'activity'   => __( 'Activity', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
-				'transfer'   => __( 'Import / Export', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+			$status              = $this->status->last();
+			$test                = $this->status->last_test();
+			$state               = $this->status_state( $status );
+			$show_premium_badges = ! $this->is_premium_active();
+			$settings_sections   = array(
+				'purge'     => array(
+					'label'   => __( 'Purge Rules', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					'section' => 'rlcp_purge_section',
+				),
+				'headers'   => array(
+					'label'   => __( 'Cache Headers', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					'section' => 'rlcp_headers_section',
+				),
+				'scripts'   => array(
+					'label'   => __( 'Scripts', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					'section' => 'rlcp_scripts_section',
+				),
+				'async_css' => array(
+					'label'   => __( 'CSS', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					'section' => 'rlcp_async_css_section',
+				),
+			);
+			$tabs                = array(
+				'overview'       => array(
+					'label' => __( 'Overview', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+				),
+				'cache_group'    => array(
+					'type'     => 'group',
+					'label'    => __( 'Cache', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					'children' => array(
+						array(
+							'type'  => 'tab',
+							'key'   => 'page_cache',
+							'label' => __( 'Page Cache', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						),
+						array(
+							'type'  => 'settings',
+							'key'   => 'purge',
+							'label' => __( 'Purge Rules', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						),
+						array(
+							'type'  => 'settings',
+							'key'   => 'headers',
+							'label' => __( 'Cache Headers', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						),
+					),
+				),
+				'optimize_group' => array(
+					'type'     => 'group',
+					'label'    => __( 'Optimize', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					'children' => array(
+						array(
+							'type'  => 'settings',
+							'key'   => 'scripts',
+							'label' => __( 'Scripts', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						),
+						array(
+							'type'  => 'settings',
+							'key'   => 'async_css',
+							'label' => __( 'CSS', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						),
+					),
+				),
+				'premium_group'  => array(
+					'type'          => 'group',
+					'label'         => __( 'Premium', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					'premium_group' => true,
+					'children'      => array(
+						array(
+							'type'    => 'tab',
+							'key'     => 'recommended',
+							'label'   => __( 'Recommended Settings', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+							'premium' => true,
+						),
+						array(
+							'type'    => 'tab',
+							'key'     => 'preload',
+							'label'   => __( 'Preload', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+							'premium' => true,
+						),
+						array(
+							'type'    => 'tab',
+							'key'     => 'lcp_lazy',
+							'label'   => __( 'LCP & Lazy Load', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+							'premium' => true,
+						),
+					),
+				),
+				'setup_group'    => array(
+					'type'     => 'group',
+					'label'    => __( 'Setup', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					'children' => array(
+						array(
+							'type'  => 'tab',
+							'key'   => 'connection',
+							'label' => __( 'Connection', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						),
+						array(
+							'type'  => 'tab',
+							'key'   => 'transfer',
+							'label' => __( 'Import / Export', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						),
+						array(
+							'type'  => 'tab',
+							'key'   => 'activity',
+							'label' => __( 'Activity', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						),
+					),
+				),
 			);
 			?>
 			<div class="wrap rlcp-admin">
@@ -1100,7 +1601,7 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 					</div>
 					<div class="rlcp-admin__header-status">
 						<span class="rlcp-pill rlcp-pill--<?php echo esc_attr( $state['tone'] ); ?>"><?php echo esc_html( $state['label'] ); ?></span>
-						<?php if ( $this->settings->is_configured() ) : ?>
+						<?php if ( $this->settings->is_configured() || ( $this->disk_cache && $this->disk_cache->is_active() ) ) : ?>
 							<form method="post" data-rlcp-busy="<?php esc_attr_e( 'Purging…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?>">
 								<input type="hidden" name="rlcp_manual_clear" value="1">
 								<?php wp_nonce_field( 'rlcp_manual', 'rlcp_manual_nonce' ); ?>
@@ -1116,47 +1617,121 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 				<hr class="wp-header-end">
 
 				<?php settings_errors(); ?>
+				<?php do_action( 'rlcp_after_header' ); ?>
 
-				<div class="rlcp-tabs rlcp-tabs--page" data-rlcp-tabs data-rlcp-tab-memory="rlcp_active_page_tab">
-					<nav class="rlcp-tabs__list" role="tablist" aria-label="<?php esc_attr_e( 'RL Cache Performance sections', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?>" data-rlcp-tablist>
-						<?php foreach ( $tabs as $key => $label ) : ?>
-							<?php $active = ( 'overview' === $key ); ?>
-							<button type="button" class="rlcp-tab<?php echo $active ? ' is-active' : ''; ?>" id="rlcp-tab-btn-<?php echo esc_attr( $key ); ?>" role="tab" aria-controls="rlcp-tab-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo $active ? 'true' : 'false'; ?>" tabindex="<?php echo $active ? '0' : '-1'; ?>" data-rlcp-tab="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></button>
+				<div class="rlcp-tabs rlcp-tabs--workspace" data-rlcp-tabs data-rlcp-tab-memory="rlcp_active_page_tab">
+					<nav class="rlcp-tabs__list" role="tablist" aria-orientation="vertical" aria-label="<?php esc_attr_e( 'RL Cache Performance sections', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?>" data-rlcp-tablist>
+						<?php foreach ( $tabs as $key => $conf ) : ?>
+							<?php if ( isset( $conf['type'] ) && 'group' === $conf['type'] ) : ?>
+								<div class="rlcp-vmenu__label<?php echo ( ! empty( $conf['premium_group'] ) && $show_premium_badges ) ? ' rlcp-vmenu__label--premium' : ''; ?>" role="presentation"><?php echo esc_html( (string) $conf['label'] ); ?></div>
+								<?php foreach ( (array) $conf['children'] as $child ) : ?>
+									<?php
+									$child_key   = isset( $child['key'] ) ? (string) $child['key'] : '';
+									$is_settings = isset( $child['type'] ) && 'settings' === $child['type'];
+									$button_id   = ( $is_settings ? 'rlcp-menu-btn-' : 'rlcp-tab-btn-' ) . $child_key;
+									$controls    = ( $is_settings ? 'rlcp-settings-' : 'rlcp-tab-' ) . $child_key;
+									?>
+									<button type="button" class="rlcp-tab rlcp-vmenu__sub" id="<?php echo esc_attr( $button_id ); ?>" role="tab" aria-controls="<?php echo esc_attr( $controls ); ?>" aria-selected="false" tabindex="-1" data-rlcp-tab="<?php echo esc_attr( $child_key ); ?>">
+										<?php echo wp_kses_post( (string) $child['label'] ); ?>
+										<?php if ( ! empty( $child['premium'] ) && $show_premium_badges ) : ?>
+											<span class="rlcp-premium-badge"><?php esc_html_e( 'Premium', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></span>
+										<?php endif; ?>
+									</button>
+								<?php endforeach; ?>
+							<?php else : ?>
+								<?php $active = ( 'overview' === $key ); ?>
+								<button type="button" class="rlcp-tab<?php echo $active ? ' is-active' : ''; ?>" id="rlcp-tab-btn-<?php echo esc_attr( $key ); ?>" role="tab" aria-controls="rlcp-tab-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo $active ? 'true' : 'false'; ?>" tabindex="<?php echo $active ? '0' : '-1'; ?>" data-rlcp-tab="<?php echo esc_attr( $key ); ?>">
+									<?php echo wp_kses_post( (string) $conf['label'] ); ?>
+									<?php if ( ! empty( $conf['premium'] ) && $show_premium_badges ) : ?>
+										<span class="rlcp-premium-badge"><?php esc_html_e( 'Premium', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></span>
+									<?php endif; ?>
+								</button>
+							<?php endif; ?>
 						<?php endforeach; ?>
 					</nav>
 					<div class="rlcp-tab-panels" data-rlcp-tab-panels>
 						<section class="rlcp-tab-panel" id="rlcp-tab-overview" role="tabpanel" aria-labelledby="rlcp-tab-btn-overview" data-rlcp-tab-panel="overview">
+							<?php $disk_active = $this->disk_cache && $this->disk_cache->is_active(); ?>
+							<?php if ( ! $this->settings->is_configured() && ! $disk_active ) : ?>
+								<div class="notice notice-warning inline rlcp-connection-notice">
+									<p><strong><?php esc_html_e( 'cPanel / NGINX connection is not configured.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></strong> <?php esc_html_e( 'Add your cPanel URL, username and API token to enable cache purges and NGINX controls. Without a cPanel NGINX cache, Disk Cache can cache pages instead.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
+									<p><a class="button button-primary rlcp-btn rlcp-btn--primary" href="#rlcp-tab-connection"><?php esc_html_e( 'Go to Connection', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></a> <a class="button rlcp-btn" href="#rlcp-tab-page_cache"><?php esc_html_e( 'Open Page Cache', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></a></p>
+								</div>
+							<?php elseif ( $disk_active ) : ?>
+								<div class="notice notice-info inline rlcp-connection-notice">
+									<p><strong><?php esc_html_e( 'Disk Cache is active.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></strong> <?php esc_html_e( 'cPanel NGINX is not configured, so RL Cache is caching pages with its own disk cache. Automatic purges follow the triggers selected under Cache → Purge Rules.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
+									<p><a class="button rlcp-btn" href="#rlcp-tab-page_cache"><?php esc_html_e( 'Open Page Cache', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></a></p>
+								</div>
+							<?php endif; ?>
 							<div class="rlcp-admin__layout">
 								<div class="rlcp-admin__main">
 									<?php $this->render_feature_layers(); ?>
+									<?php if ( ! has_action( 'rlcp_premium_page_section_preload' ) ) : ?>
+										<?php $this->render_premium_overview_card(); ?>
+									<?php endif; ?>
 									<?php $this->render_setup_checklist( $test ); ?>
 									<?php $this->render_status_panel( $status ); ?>
 								</div>
 								<aside class="rlcp-admin__rail">
 									<?php $this->render_cache_state(); ?>
+									<?php $this->render_disk_cache_usage(); ?>
 									<?php $this->render_diagnostics(); ?>
 								</aside>
 							</div>
 						</section>
 
-						<section class="rlcp-tab-panel" id="rlcp-tab-settings" role="tabpanel" aria-labelledby="rlcp-tab-btn-settings" data-rlcp-tab-panel="settings">
-							<section class="rlcp-card" id="rlcp-settings">
-								<div class="rlcp-card__head">
-									<h2 class="rlcp-card__title"><?php esc_html_e( 'Settings', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></h2>
-								</div>
-								<div class="rlcp-card__body">
-									<form method="post" action="options.php">
-										<?php
-										settings_fields( RLCP_Settings::OPTION_GROUP );
-										$this->render_settings_tabs();
-										submit_button( esc_html__( 'Save settings', 'rl-cache-performance-for-cpanel-with-nginx-caching' ), 'primary rlcp-btn rlcp-btn--primary', 'submit', true );
-										?>
-									</form>
-								</div>
-							</section>
+						<section class="rlcp-tab-panel" id="rlcp-tab-page_cache" role="tabpanel" aria-labelledby="rlcp-tab-btn-page_cache" data-rlcp-tab-panel="page_cache">
+							<?php $this->render_page_cache_panel(); ?>
 						</section>
 
+						<section class="rlcp-tab-panel" id="rlcp-tab-recommended" role="tabpanel" aria-labelledby="rlcp-tab-btn-recommended" data-rlcp-tab-panel="recommended">
+							<?php
+							if ( has_action( 'rlcp_recommended_render_content' ) ) {
+								do_action( 'rlcp_recommended_render_content' );
+							} else {
+								$this->render_premium_info_panel( 'recommended' );
+							}
+							?>
+						</section>
+
+						<section class="rlcp-tab-panel" id="rlcp-tab-preload" role="tabpanel" aria-labelledby="rlcp-tab-btn-preload" data-rlcp-tab-panel="preload">
+							<?php
+							if ( has_action( 'rlcp_premium_page_section_preload' ) ) {
+								do_action( 'rlcp_premium_page_section_preload' );
+							} else {
+								$this->render_premium_info_panel( 'preload' );
+							}
+							?>
+						</section>
+
+						<section class="rlcp-tab-panel" id="rlcp-tab-lcp_lazy" role="tabpanel" aria-labelledby="rlcp-tab-btn-lcp_lazy" data-rlcp-tab-panel="lcp_lazy">
+							<?php
+							if ( has_action( 'rlcp_premium_page_section_lcp_lazy' ) ) {
+								do_action( 'rlcp_premium_page_section_lcp_lazy' );
+							} else {
+								$this->render_premium_info_panel( 'lcp_lazy' );
+							}
+							?>
+						</section>
+
+						<?php $this->render_settings_panels( $settings_sections ); ?>
+
 						<section class="rlcp-tab-panel" id="rlcp-tab-connection" role="tabpanel" aria-labelledby="rlcp-tab-btn-connection" data-rlcp-tab-panel="connection">
+							<?php $this->render_nginx_requirements_note(); ?>
+							<section class="rlcp-card" id="rlcp-connection-credentials">
+								<div class="rlcp-card__head">
+									<h2 class="rlcp-card__title"><?php esc_html_e( 'API & Credentials', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></h2>
+								</div>
+								<div class="rlcp-card__body">
+									<div id="rlcp-settings-api" class="rlcp-connection-credentials">
+										<?php $this->render_settings_section( 'rlcp_api_section' ); ?>
+									</div>
+									<div class="rlcp-settings-actions">
+										<button type="submit" form="rlcp-settings-form" class="button button-primary rlcp-btn rlcp-btn--primary"><?php esc_html_e( 'Save settings', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></button>
+									</div>
+								</div>
+							</section>
+
 							<section class="rlcp-card" id="rlcp-connection">
 								<div class="rlcp-card__head">
 									<h2 class="rlcp-card__title"><?php esc_html_e( 'Connection', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></h2>
@@ -1190,6 +1765,8 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 					</div>
 				</div>
 
+				<?php do_action( 'rlcp_after_settings_form' ); ?>
+
 				<footer class="rlcp-admin__footer">
 					<a class="rlcp-admin__badge-link" href="<?php echo esc_url( 'https://rosendolabs.com/' ); ?>" target="_blank" rel="noopener">
 						<img
@@ -1221,6 +1798,719 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 				</footer>
 			</div>
 			<?php
+		}
+
+		/**
+		 * Render the small "Requires cPanel NGINX caching" note on NGINX-only screens.
+		 *
+		 * @return void
+		 */
+		private function render_nginx_requirements_note() {
+			if ( ! $this->disk_cache ) {
+				return;
+			}
+
+			$mode = $this->disk_cache->mode();
+
+			if ( RLCP_Cache_Mode::MODE_NGINX === $mode['mode'] ) {
+				return;
+			}
+
+			$extra = '';
+
+			if ( RLCP_Cache_Mode::MODE_DISK === $mode['mode'] ) {
+				$extra = __( 'This site does not have cPanel NGINX caching configured; page caching uses Disk Cache instead and these fields are optional.', 'rl-cache-performance-for-cpanel-with-nginx-caching' );
+			} elseif ( RLCP_Cache_Mode::MODE_EXTERNAL === $mode['mode'] ) {
+				/* translators: %s: other cache name. */
+				$extra = sprintf( __( 'Another page cache is active (%s); Disk Cache stays off.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ), (string) $mode['external_name'] );
+			} elseif ( RLCP_Cache_Mode::MODE_MULTISITE === $mode['mode'] ) {
+				$extra = __( 'Disk Cache is disabled on multisite in this version.', 'rl-cache-performance-for-cpanel-with-nginx-caching' );
+			}
+
+			?>
+			<p class="rlcp-nginx-required-note">
+				<strong><?php esc_html_e( 'Requires cPanel NGINX caching.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></strong>
+				<?php echo esc_html( $extra ); ?>
+				<a href="#rlcp-tab-page_cache"><?php esc_html_e( 'Open Page Cache', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></a>
+			</p>
+			<?php
+		}
+
+		/**
+		 * Render the free Page Cache screen.
+		 *
+		 * @return void
+		 */
+		private function render_page_cache_panel() {
+			if ( ! $this->disk_cache ) {
+				return;
+			}
+
+			$mode       = $this->disk_cache->mode( true );
+			$settings   = $this->disk_cache->get_settings();
+			$stats      = $this->disk_stats();
+			$active     = ! empty( $stats['active'] );
+			$disk_mode  = RLCP_Cache_Mode::MODE_DISK === $mode['mode'];
+			$htaccess   = $this->disk_cache->serve_without_php_allowed();
+			$ht_ok      = true === $htaccess;
+			$wp_config  = $this->disk_cache->wp_config_info();
+			$last_test  = $this->disk_cache->last_test();
+			$last_purge = $this->disk_cache->last_purge();
+			$limit      = ! empty( $stats['limit'] ) ? $stats['limit'] : null;
+
+			// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only list controls (search, sort, pagination) of the Page Cache screen.
+			$cached_per_page = isset( $_GET['rlcp_cached_per_page'] ) ? absint( $_GET['rlcp_cached_per_page'] ) : 25;
+			$cached_results  = $this->disk_cache->query_cached_pages(
+				array(
+					'page'     => isset( $_GET['rlcp_cached_page'] ) ? absint( $_GET['rlcp_cached_page'] ) : 1,
+					'per_page' => in_array( $cached_per_page, array( 25, 50, 100 ), true ) ? $cached_per_page : 25,
+					'orderby'  => isset( $_GET['rlcp_cached_orderby'] ) ? sanitize_key( wp_unslash( (string) $_GET['rlcp_cached_orderby'] ) ) : 'cached_at',
+					'order'    => isset( $_GET['rlcp_cached_order'] ) ? sanitize_key( wp_unslash( (string) $_GET['rlcp_cached_order'] ) ) : 'desc',
+					'search'   => isset( $_GET['rlcp_cached_search'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['rlcp_cached_search'] ) ) : '',
+				)
+			);
+			// phpcs:enable
+
+			$cached_pages = $cached_results['items'];
+			$cached_link  = function ( $overrides = array() ) use ( $cached_results ) {
+				$query = array_merge(
+					array(
+						'page'                 => self::PAGE_SLUG,
+						'rlcp_cached_page'     => (int) $cached_results['page'],
+						'rlcp_cached_per_page' => (int) $cached_results['per_page'],
+						'rlcp_cached_orderby'  => (string) $cached_results['orderby'],
+						'rlcp_cached_order'    => (string) $cached_results['order'],
+						'rlcp_cached_search'   => (string) $cached_results['search'],
+					),
+					$overrides
+				);
+
+				foreach ( $query as $rlcp_key => $rlcp_value ) {
+					if ( '' === $rlcp_value || null === $rlcp_value ) {
+						unset( $query[ $rlcp_key ] );
+					}
+				}
+
+				return add_query_arg( $query, admin_url( 'admin.php' ) ) . '#rlcp-tab-page_cache';
+			};
+
+			$cached_sort = function ( $key ) use ( $cached_results, $cached_link ) {
+				$is_current = $cached_results['orderby'] === $key;
+				$next_order = ( $is_current && 'asc' === $cached_results['order'] ) ? 'desc' : 'asc';
+				$indicator  = '↕';
+
+				if ( $is_current ) {
+					$indicator = 'asc' === $cached_results['order'] ? '▲' : '▼';
+				}
+
+				return array(
+					'url'       => $cached_link(
+						array(
+							'rlcp_cached_orderby' => $key,
+							'rlcp_cached_order'   => $next_order,
+							'rlcp_cached_page'    => 1,
+						)
+					),
+					'sorted'    => $is_current,
+					'indicator' => $indicator,
+				);
+			};
+
+			$cached_sort_page = $cached_sort( 'path' );
+			$cached_sort_time = $cached_sort( 'cached_at' );
+			$cached_sort_size = $cached_sort( 'size' );
+
+			$cached_clear_search_url = $cached_link(
+				array(
+					'rlcp_cached_search' => '',
+					'rlcp_cached_page'   => 1,
+				)
+			);
+
+			$tone  = 'idle';
+			$label = __( 'Available', 'rl-cache-performance-for-cpanel-with-nginx-caching' );
+
+			if ( RLCP_Cache_Mode::MODE_NGINX === $mode['mode'] ) {
+				$tone  = 'ok';
+				$label = __( 'Server cache', 'rl-cache-performance-for-cpanel-with-nginx-caching' );
+			} elseif ( RLCP_Cache_Mode::MODE_DISK === $mode['mode'] ) {
+				$tone  = $active ? 'ok' : 'idle';
+				$label = $active ? __( 'Enabled', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) : __( 'Available', 'rl-cache-performance-for-cpanel-with-nginx-caching' );
+			} elseif ( RLCP_Cache_Mode::MODE_EXTERNAL === $mode['mode'] || RLCP_Cache_Mode::MODE_MULTISITE === $mode['mode'] ) {
+				$tone  = 'warn';
+				$label = __( 'Disabled', 'rl-cache-performance-for-cpanel-with-nginx-caching' );
+			}
+			?>
+			<div class="rlcp-page-cache">
+				<section class="rlcp-card rlcp-page-cache-status" id="rlcp-page-cache-status">
+					<div class="rlcp-card__head">
+						<h2 class="rlcp-card__title"><?php esc_html_e( 'Page Cache', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></h2>
+						<span class="rlcp-pill rlcp-pill--<?php echo esc_attr( $tone ); ?>"><?php echo esc_html( $label ); ?></span>
+					</div>
+					<div class="rlcp-card__body">
+						<p class="rlcp-page-cache-status__mode"><strong><?php echo esc_html( (string) $mode['label'] ); ?></strong></p>
+						<p class="rlcp-page-cache-status__sentence"><?php echo esc_html( RLCP_Cache_Mode::mode_sentence( $mode ) ); ?></p>
+						<p class="rlcp-field__hint">
+							<?php
+							printf(
+								/* translators: 1: server label, 2: .htaccess writable state, 3: wp-config writable state. */
+								esc_html__( 'Server: %1$s · .htaccess writable: %2$s · wp-config.php writable: %3$s', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+								esc_html( (string) $mode['server_label'] ),
+								esc_html( $mode['htaccess_writable'] ? __( 'yes', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) : __( 'no', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) ),
+								esc_html( $mode['wp_config_writable'] ? __( 'yes', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) : __( 'no', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) )
+							);
+							?>
+						</p>
+						<?php if ( $limit ) : ?>
+							<div class="notice notice-warning inline rlcp-page-cache-limit-notice">
+								<p><?php esc_html_e( 'The Disk Cache limit was reached, so new pages are no longer cached. Clear the cache or increase the maximum size or file count.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
+							</div>
+						<?php endif; ?>
+					</div>
+				</section>
+
+				<section class="rlcp-card rlcp-how-it-works" id="rlcp-page-cache-how">
+					<div class="rlcp-card__head">
+						<h2 class="rlcp-card__title"><?php esc_html_e( 'How it works', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></h2>
+					</div>
+					<div class="rlcp-card__body">
+						<ul class="rlcp-how-it-works__list">
+							<li><?php esc_html_e( 'Disk Cache saves a ready-made HTML copy of public pages under wp-content/cache/rl-cache and serves it before WordPress builds the page again.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></li>
+							<li><?php esc_html_e( 'Logged-in users, recently commented users, WooCommerce cart, checkout and account pages, POST requests, REST/AJAX/feeds and pages sending no-cache headers always get live pages.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></li>
+							<li><?php esc_html_e( 'The cache is cleared automatically when content changes (using the triggers selected under Cache → Purge Rules) and when you click Clear all.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></li>
+							<li><?php esc_html_e( 'Check the X-RL-Cache response header: HIT means served from cache, MISS means freshly generated, BYPASS means this request was not cached.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></li>
+						</ul>
+					</div>
+				</section>
+
+				<?php if ( $disk_mode ) : ?>
+					<section class="rlcp-card rlcp-page-cache-actions" id="rlcp-page-cache-actions">
+						<div class="rlcp-card__head">
+							<h2 class="rlcp-card__title"><?php esc_html_e( 'Disk Cache controls', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></h2>
+						</div>
+						<div class="rlcp-card__body">
+							<div class="rlcp-page-cache-stats">
+								<div class="rlcp-page-cache-stat">
+									<span class="rlcp-overview-stat__label"><?php esc_html_e( 'Cached pages', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></span>
+									<strong><?php echo esc_html( (string) (int) $stats['pages'] ); ?></strong>
+								</div>
+								<div class="rlcp-page-cache-stat">
+									<span class="rlcp-overview-stat__label"><?php esc_html_e( 'Cache size', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></span>
+									<strong><?php echo esc_html( (string) $stats['size_human'] ); ?></strong>
+									<span class="rlcp-field__hint"><?php echo esc_html( sprintf( /* translators: %s: max size. */ __( 'Max: %s', 'rl-cache-performance-for-cpanel-with-nginx-caching' ), size_format( (int) $stats['max_size_bytes'] ) ) ); ?></span>
+								</div>
+								<div class="rlcp-page-cache-stat">
+									<span class="rlcp-overview-stat__label"><?php esc_html_e( 'Last purge', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></span>
+									<strong><?php echo esc_html( ! empty( $last_purge['timestamp'] ) ? date_i18n( 'j M Y H:i', (int) $last_purge['timestamp'] ) : __( 'Never', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) ); ?></strong>
+									<?php if ( ! empty( $last_purge['reason'] ) ) : ?>
+										<span class="rlcp-field__hint"><?php echo esc_html( sprintf( /* translators: %s: purge reason. */ __( 'Reason: %s', 'rl-cache-performance-for-cpanel-with-nginx-caching' ), (string) $last_purge['reason'] ) ); ?></span>
+									<?php endif; ?>
+								</div>
+								<div class="rlcp-page-cache-stat">
+									<span class="rlcp-overview-stat__label"><?php esc_html_e( 'Last self-test', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></span>
+									<?php if ( ! empty( $last_test['checked_at'] ) ) : ?>
+										<strong><?php echo esc_html( ! empty( $last_test['pass'] ) ? __( 'Passed', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) : __( 'Failed', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) ); ?></strong>
+										<span class="rlcp-field__hint"><?php echo esc_html( date_i18n( 'j M Y H:i', (int) $last_test['checked_at'] ) . ' · ' . $last_test['first'] . ' → ' . $last_test['second'] ); ?></span>
+									<?php else : ?>
+										<strong><?php esc_html_e( 'Not run', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></strong>
+									<?php endif; ?>
+								</div>
+							</div>
+
+							<div class="rlcp-page-cache-buttons">
+								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+									<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION_PAGE_CACHE ); ?>" />
+									<input type="hidden" name="rlcp_page_cache_action" value="enable" />
+									<?php wp_nonce_field( self::ACTION_PAGE_CACHE, 'rlcp_page_cache_nonce' ); ?>
+									<button type="submit" class="button button-primary rlcp-btn rlcp-btn--primary" <?php disabled( $active || ! $disk_mode ); ?>><?php esc_html_e( 'Enable Disk Cache', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></button>
+								</form>
+								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" data-rlcp-confirm="<?php esc_attr_e( 'Disable Disk Cache, remove the drop-in and delete all cached files?', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?>">
+									<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION_PAGE_CACHE ); ?>" />
+									<input type="hidden" name="rlcp_page_cache_action" value="disable" />
+									<?php wp_nonce_field( self::ACTION_PAGE_CACHE, 'rlcp_page_cache_nonce' ); ?>
+									<button type="submit" class="button rlcp-btn" <?php disabled( ! $active ); ?>><?php esc_html_e( 'Disable Disk Cache', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></button>
+								</form>
+								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" data-rlcp-confirm="<?php esc_attr_e( 'Clear all cached pages?', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?>">
+									<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION_PAGE_CACHE ); ?>" />
+									<input type="hidden" name="rlcp_page_cache_action" value="purge" />
+									<?php wp_nonce_field( self::ACTION_PAGE_CACHE, 'rlcp_page_cache_nonce' ); ?>
+									<button type="submit" class="button rlcp-btn" <?php disabled( ! $active ); ?>><?php esc_html_e( 'Clear all', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></button>
+								</form>
+								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+									<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION_PAGE_CACHE ); ?>" />
+									<input type="hidden" name="rlcp_page_cache_action" value="selftest" />
+									<?php wp_nonce_field( self::ACTION_PAGE_CACHE, 'rlcp_page_cache_nonce' ); ?>
+									<button type="submit" class="button rlcp-btn" <?php disabled( ! $active ); ?>><?php esc_html_e( 'Run self-test', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></button>
+								</form>
+							</div>
+
+							<?php if ( ! empty( $last_test['message'] ) ) : ?>
+								<p class="rlcp-field__hint rlcp-page-cache-last-test"><?php echo esc_html( (string) $last_test['message'] ); ?></p>
+							<?php endif; ?>
+
+							<?php if ( empty( $wp_config['writable'] ) && ( empty( $wp_config['has_define'] ) || true !== $wp_config['value'] ) ) : ?>
+								<div class="notice notice-warning inline rlcp-page-cache-manual">
+									<p><?php esc_html_e( 'wp-config.php is not writable. Add this line to wp-config.php manually, then enable Disk Cache again:', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
+									<p><code><?php echo esc_html( (string) $wp_config['manual_line'] ); ?></code></p>
+								</div>
+							<?php endif; ?>
+
+							<?php if ( $this->disk_cache->has_foreign_dropin() ) : ?>
+								<div class="notice notice-warning inline"><p><?php esc_html_e( 'Another plugin owns wp-content/advanced-cache.php. Disk Cache will not overwrite it.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p></div>
+							<?php endif; ?>
+						</div>
+					</section>
+
+					<section class="rlcp-card rlcp-page-cache-cached" id="rlcp-page-cache-cached">
+						<div class="rlcp-card__head">
+							<h2 class="rlcp-card__title"><?php esc_html_e( 'Cached pages', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></h2>
+							<span class="rlcp-facts__label">
+								<?php
+								printf(
+									/* translators: %d: number of cached pages. */
+									esc_html__( '%d cached', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+									(int) $stats['pages']
+								);
+								?>
+							</span>
+						</div>
+						<div class="rlcp-card__body">
+							<?php if ( 0 === (int) $cached_results['total'] ) : ?>
+								<p class="rlcp-field__hint" style="margin:0;"><?php esc_html_e( 'No pages are cached yet. Each public page is cached the first time a visitor loads it while Disk Cache is enabled.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
+							<?php else : ?>
+								<div class="rlcp-page-cache-cached__toolbar">
+									<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) . '#rlcp-tab-page_cache' ); ?>" class="rlcp-page-cache-cached__filter">
+										<input type="hidden" name="page" value="<?php echo esc_attr( self::PAGE_SLUG ); ?>" />
+										<input type="hidden" name="rlcp_cached_orderby" value="<?php echo esc_attr( (string) $cached_results['orderby'] ); ?>" />
+										<input type="hidden" name="rlcp_cached_order" value="<?php echo esc_attr( (string) $cached_results['order'] ); ?>" />
+										<label class="screen-reader-text" for="rlcp-cached-search"><?php esc_html_e( 'Search cached pages', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></label>
+										<input type="search" id="rlcp-cached-search" name="rlcp_cached_search" value="<?php echo esc_attr( (string) $cached_results['search'] ); ?>" placeholder="<?php esc_attr_e( 'Search cached pages…', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?>" />
+										<label class="screen-reader-text" for="rlcp-cached-per-page"><?php esc_html_e( 'Per page', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></label>
+										<select id="rlcp-cached-per-page" name="rlcp_cached_per_page">
+											<?php foreach ( array( 25, 50, 100 ) as $rlcp_per_page_choice ) : ?>
+												<option value="<?php echo esc_attr( (string) $rlcp_per_page_choice ); ?>" <?php selected( (int) $cached_results['per_page'], (int) $rlcp_per_page_choice ); ?>>
+													<?php
+													printf(
+														/* translators: %d: number of cached pages shown per page. */
+														esc_html__( '%d per page', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+														(int) $rlcp_per_page_choice
+													);
+													?>
+												</option>
+											<?php endforeach; ?>
+										</select>
+										<button type="submit" class="button"><?php esc_html_e( 'Filter', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></button>
+										<?php if ( '' !== (string) $cached_results['search'] ) : ?>
+											<a class="button-link" href="<?php echo esc_url( $cached_clear_search_url ); ?>"><?php esc_html_e( 'Clear search', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></a>
+										<?php endif; ?>
+									</form>
+									<?php if ( (int) $cached_results['pages'] > 1 ) : ?>
+										<div class="tablenav-pages rlcp-page-cache-cached__pagination">
+											<a class="button rlcp-cached-page-link" href="<?php echo esc_url( $cached_link( array( 'rlcp_cached_page' => 1 ) ) ); ?>" aria-label="<?php esc_attr_e( 'First page', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?>">&laquo;</a>
+											<a class="button rlcp-cached-page-link" href="<?php echo esc_url( $cached_link( array( 'rlcp_cached_page' => max( 1, (int) $cached_results['page'] - 1 ) ) ) ); ?>" aria-label="<?php esc_attr_e( 'Previous page', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?>">&lsaquo;</a>
+											<span class="rlcp-page-cache-cached__page-of">
+												<?php
+												printf(
+													/* translators: 1: current page, 2: total number of pages. */
+													esc_html__( 'Page %1$d of %2$d', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+													(int) $cached_results['page'],
+													(int) $cached_results['pages']
+												);
+												?>
+											</span>
+											<a class="button rlcp-cached-page-link" href="<?php echo esc_url( $cached_link( array( 'rlcp_cached_page' => min( (int) $cached_results['pages'], (int) $cached_results['page'] + 1 ) ) ) ); ?>" aria-label="<?php esc_attr_e( 'Next page', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?>">&rsaquo;</a>
+											<a class="button rlcp-cached-page-link" href="<?php echo esc_url( $cached_link( array( 'rlcp_cached_page' => (int) $cached_results['pages'] ) ) ); ?>" aria-label="<?php esc_attr_e( 'Last page', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?>">&raquo;</a>
+										</div>
+									<?php endif; ?>
+								</div>
+								<?php if ( empty( $cached_pages ) ) : ?>
+									<p class="rlcp-field__hint">
+										<?php esc_html_e( 'No cached pages match your search.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?>
+										<a href="<?php echo esc_url( $cached_clear_search_url ); ?>"><?php esc_html_e( 'Clear search', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></a>
+									</p>
+								<?php else : ?>
+									<table class="rlcp-table rlcp-page-cache-cached__table">
+										<thead>
+											<tr>
+												<th scope="col">
+													<a class="rlcp-sort<?php echo $cached_sort_page['sorted'] ? esc_attr( ' is-sorted' ) : ''; ?>" href="<?php echo esc_url( $cached_sort_page['url'] ); ?>">
+														<?php esc_html_e( 'Page', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?>
+														<span class="rlcp-sort__indicator" aria-hidden="true"><?php echo esc_html( (string) $cached_sort_page['indicator'] ); ?></span>
+													</a>
+												</th>
+												<th scope="col">
+													<a class="rlcp-sort<?php echo $cached_sort_time['sorted'] ? esc_attr( ' is-sorted' ) : ''; ?>" href="<?php echo esc_url( $cached_sort_time['url'] ); ?>">
+														<?php esc_html_e( 'Cached', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?>
+														<span class="rlcp-sort__indicator" aria-hidden="true"><?php echo esc_html( (string) $cached_sort_time['indicator'] ); ?></span>
+													</a>
+												</th>
+												<th scope="col">
+													<a class="rlcp-sort<?php echo $cached_sort_size['sorted'] ? esc_attr( ' is-sorted' ) : ''; ?>" href="<?php echo esc_url( $cached_sort_size['url'] ); ?>">
+														<?php esc_html_e( 'Size', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?>
+														<span class="rlcp-sort__indicator" aria-hidden="true"><?php echo esc_html( (string) $cached_sort_size['indicator'] ); ?></span>
+													</a>
+												</th>
+												<th scope="col"><?php esc_html_e( 'Action', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></th>
+											</tr>
+										</thead>
+										<tbody>
+											<?php foreach ( $cached_pages as $entry ) : ?>
+												<tr>
+													<td>
+														<a href="<?php echo esc_url( (string) $entry['url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( (string) $entry['path'] ); ?></a>
+														<?php if ( ! empty( $entry['mobile'] ) ) : ?>
+															<span class="rlcp-pill rlcp-pill--idle"><?php esc_html_e( 'Mobile', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></span>
+														<?php endif; ?>
+														<?php if ( ! empty( $entry['expired'] ) ) : ?>
+															<span class="rlcp-pill rlcp-pill--warn"><?php esc_html_e( 'Expired', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></span>
+														<?php endif; ?>
+														<span class="rlcp-field__hint"><?php echo esc_html( (string) $entry['host'] ); ?></span>
+													</td>
+													<td title="<?php echo esc_attr( date_i18n( 'Y-m-d H:i:s', (int) $entry['cached_at'] ) ); ?>"><?php echo esc_html( date_i18n( 'j M Y H:i', (int) $entry['cached_at'] ) ); ?></td>
+													<td><?php echo esc_html( (string) $entry['size_human'] ); ?></td>
+													<td>
+														<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="rlcp-page-cache-cached__purge">
+															<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION_PAGE_CACHE ); ?>" />
+															<input type="hidden" name="rlcp_page_cache_action" value="purge_page" />
+															<input type="hidden" name="rlcp_cache_entry" value="<?php echo esc_attr( (string) $entry['relative'] ); ?>" />
+															<?php wp_nonce_field( self::ACTION_PAGE_CACHE, 'rlcp_page_cache_nonce' ); ?>
+															<button type="submit" class="button rlcp-btn"><?php esc_html_e( 'Clear this page', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></button>
+														</form>
+													</td>
+												</tr>
+											<?php endforeach; ?>
+										</tbody>
+									</table>
+								<?php endif; ?>
+								<p class="rlcp-field__hint rlcp-page-cache-cached__count">
+									<?php
+									if ( '' !== (string) $cached_results['search'] ) {
+										printf(
+											/* translators: 1: number of cached pages matching the search, 2: total number of cached pages. */
+											esc_html__( '%1$s of %2$s cached pages match the search.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+											esc_html( number_format_i18n( (int) $cached_results['filtered'] ) ),
+											esc_html( number_format_i18n( (int) $cached_results['total'] ) )
+										);
+									} else {
+										printf(
+											/* translators: %s: number of cached pages. */
+											esc_html( _n( '%s cached page', '%s cached pages', (int) $cached_results['filtered'], 'rl-cache-performance-for-cpanel-with-nginx-caching' ) ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside _n before number formatting.
+											esc_html( number_format_i18n( (int) $cached_results['filtered'] ) )
+										);
+									}
+									?>
+								</p>
+							<?php endif; ?>
+						</div>
+					</section>
+
+					<section class="rlcp-card rlcp-page-cache-settings" id="rlcp-page-cache-settings">
+						<div class="rlcp-card__head">
+							<h2 class="rlcp-card__title"><?php esc_html_e( 'Disk Cache settings', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></h2>
+						</div>
+						<div class="rlcp-card__body">
+							<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="rlcp-page-cache-form">
+								<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION_PAGE_CACHE ); ?>" />
+								<input type="hidden" name="rlcp_page_cache_action" value="save" />
+								<?php wp_nonce_field( self::ACTION_PAGE_CACHE, 'rlcp_page_cache_nonce' ); ?>
+								<table class="form-table rlcp-premium-settings" role="presentation">
+									<tr>
+										<th scope="row"><?php esc_html_e( 'Enable Disk Cache', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></th>
+										<td>
+											<label for="rlcp-page-cache-enabled"><input type="checkbox" id="rlcp-page-cache-enabled" name="rlcp_disk_cache[enabled]" value="1" <?php checked( ! empty( $settings['enabled'] ) ); ?> /> <?php esc_html_e( 'Enable Disk Cache for this site.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></label>
+											<p class="rlcp-field__hint"><?php esc_html_e( 'Saves ready-made HTML copies of public pages for guests and serves them without rebuilding WordPress.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
+										</td>
+									</tr>
+									<tr>
+										<th scope="row"><label for="rlcp-page-cache-lifespan"><?php esc_html_e( 'Cache lifespan', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></label></th>
+										<td>
+											<input type="number" id="rlcp-page-cache-lifespan" name="rlcp_disk_cache[lifespan_hours]" value="<?php echo esc_attr( (string) (int) $settings['lifespan_hours'] ); ?>" min="<?php echo esc_attr( (string) RLCP_Disk_Cache::MIN_LIFESPAN ); ?>" max="<?php echo esc_attr( (string) RLCP_Disk_Cache::MAX_LIFESPAN ); ?>" step="1" class="small-text" /> <?php esc_html_e( 'hours', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?>
+											<p class="rlcp-field__hint"><?php esc_html_e( 'Cached pages are rebuilt automatically after this many hours (default 10).', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
+										</td>
+									</tr>
+									<tr>
+										<th scope="row"><?php esc_html_e( 'Mobile cache', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></th>
+										<td>
+											<label for="rlcp-page-cache-mobile"><input type="checkbox" id="rlcp-page-cache-mobile" name="rlcp_disk_cache[mobile_cache]" value="1" <?php checked( ! empty( $settings['mobile_cache'] ) ); ?> /> <?php esc_html_e( 'Save a separate mobile copy for mobile visitors.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></label>
+											<p class="rlcp-field__hint"><?php esc_html_e( 'Turn this on only if your theme serves different HTML for mobile visitors (off by default).', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
+										</td>
+									</tr>
+									<tr>
+										<th scope="row"><label for="rlcp-page-cache-excluded-urls"><?php esc_html_e( 'Excluded URLs', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></label></th>
+										<td>
+											<textarea id="rlcp-page-cache-excluded-urls" name="rlcp_disk_cache[excluded_urls]" rows="4" class="large-text code" spellcheck="false"><?php echo esc_textarea( (string) $settings['excluded_urls'] ); ?></textarea>
+											<p class="rlcp-field__hint"><?php esc_html_e( 'One path or URL per line; (.*) is a wildcard and # starts a comment. Cache Headers exclusions and excluded page IDs are always respected too.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
+										</td>
+									</tr>
+									<tr>
+										<th scope="row"><label for="rlcp-page-cache-excluded-cookies"><?php esc_html_e( 'Excluded cookies', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></label></th>
+										<td>
+											<textarea id="rlcp-page-cache-excluded-cookies" name="rlcp_disk_cache[excluded_cookies]" rows="3" class="large-text code" spellcheck="false"><?php echo esc_textarea( (string) $settings['excluded_cookies'] ); ?></textarea>
+											<p class="rlcp-field__hint"><?php esc_html_e( 'One cookie name prefix per line. WordPress login, comment author and WooCommerce cart/session cookies are always excluded.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
+										</td>
+									</tr>
+									<tr>
+										<th scope="row"><label for="rlcp-page-cache-excluded-agents"><?php esc_html_e( 'Excluded user agents', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></label></th>
+										<td>
+											<textarea id="rlcp-page-cache-excluded-agents" name="rlcp_disk_cache[excluded_user_agents]" rows="3" class="large-text code" spellcheck="false"><?php echo esc_textarea( (string) $settings['excluded_user_agents'] ); ?></textarea>
+											<p class="rlcp-field__hint"><?php esc_html_e( 'One user-agent fragment per line to bypass the cache (for example bots or monitoring tools).', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
+										</td>
+									</tr>
+									<tr>
+										<th scope="row"><?php esc_html_e( 'Serve without PHP', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?> <span class="rlcp-advanced-badge"><?php esc_html_e( 'Advanced', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></span></th>
+										<td>
+											<label for="rlcp-page-cache-htaccess"><input type="checkbox" id="rlcp-page-cache-htaccess" name="rlcp_disk_cache[serve_without_php]" value="1" <?php checked( ! empty( $settings['serve_without_php'] ) && ! empty( $settings['serve_without_php_verified'] ) ); ?> <?php disabled( ! $active || ! $ht_ok ); ?> /> <?php esc_html_e( 'Serve cached HTML directly with Apache/LiteSpeed (Apache/LiteSpeed only).', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></label>
+											<p class="rlcp-field__hint"><?php esc_html_e( 'Adds a managed # BEGIN RL Cache block to the site .htaccess so Apache/LiteSpeed serves cached HTML without PHP. It is enabled only after a guest self-test passes and is removed when disabled.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
+											<?php if ( ! $ht_ok ) : ?>
+												<p class="rlcp-field__hint"><?php echo esc_html( is_wp_error( $htaccess ) ? $htaccess->get_error_message() : __( 'Requires Apache or LiteSpeed and a writable .htaccess.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) ); ?></p>
+											<?php endif; ?>
+										</td>
+									</tr>
+									<tr>
+										<th scope="row"><label for="rlcp-page-cache-max-size"><?php esc_html_e( 'Maximum cache size', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></label></th>
+										<td>
+											<input type="number" id="rlcp-page-cache-max-size" name="rlcp_disk_cache[max_size_mb]" value="<?php echo esc_attr( (string) (int) $settings['max_size_mb'] ); ?>" min="<?php echo esc_attr( (string) RLCP_Disk_Cache::MIN_MAX_SIZE ); ?>" max="<?php echo esc_attr( (string) RLCP_Disk_Cache::MAX_MAX_SIZE ); ?>" step="10" class="small-text" /> <?php esc_html_e( 'MB', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?>
+											<p class="rlcp-field__hint"><?php esc_html_e( 'Stop caching and show a notice when the disk cache reaches this size (default 500 MB).', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
+										</td>
+									</tr>
+									<tr>
+										<th scope="row"><label for="rlcp-page-cache-max-files"><?php esc_html_e( 'Maximum cached files', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></label></th>
+										<td>
+											<input type="number" id="rlcp-page-cache-max-files" name="rlcp_disk_cache[max_files]" value="<?php echo esc_attr( (string) (int) $settings['max_files'] ); ?>" min="<?php echo esc_attr( (string) RLCP_Disk_Cache::MIN_MAX_FILES ); ?>" max="<?php echo esc_attr( (string) RLCP_Disk_Cache::MAX_MAX_FILES ); ?>" step="100" class="small-text" />
+											<p class="rlcp-field__hint"><?php esc_html_e( 'Stop caching when this many cached files exist (default 20,000).', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
+										</td>
+									</tr>
+								</table>
+								<div class="rlcp-settings-actions">
+									<button type="submit" class="button button-primary rlcp-btn rlcp-btn--primary"><?php esc_html_e( 'Save settings', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></button>
+								</div>
+							</form>
+						</div>
+					</section>
+				<?php endif; ?>
+			</div>
+			<?php
+		}
+
+		/**
+		 * Handle Page Cache actions (admin-post).
+		 *
+		 * @return void
+		 */
+		public function handle_page_cache_action() {
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_die( esc_html__( 'You are not allowed to manage the page cache.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ), '', array( 'response' => 403 ) );
+			}
+
+			check_admin_referer( self::ACTION_PAGE_CACHE, 'rlcp_page_cache_nonce' );
+
+			if ( ! $this->disk_cache ) {
+				$this->flash( 'error', __( 'Disk Cache is not available.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) );
+				$this->redirect_to_page_cache();
+			}
+
+			$action = isset( $_POST['rlcp_page_cache_action'] ) ? sanitize_key( wp_unslash( (string) $_POST['rlcp_page_cache_action'] ) ) : '';
+
+			if ( 'enable' === $action ) {
+				$result = $this->disk_cache->enable();
+				$type   = ! empty( $result['ok'] ) ? 'success' : 'error';
+				$this->flash( $type, (string) $result['message'], isset( $result['details'] ) ? (array) $result['details'] : array() );
+				$this->redirect_to_page_cache();
+			}
+
+			if ( 'disable' === $action ) {
+				$result = $this->disk_cache->disable();
+				$this->flash( 'success', (string) $result['message'] );
+				$this->redirect_to_page_cache();
+			}
+
+			if ( 'purge' === $action ) {
+				if ( ! $this->disk_cache->is_active() ) {
+					$this->flash( 'error', __( 'Disk Cache is not active, so nothing was purged.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) );
+					$this->redirect_to_page_cache();
+				}
+
+				$count = $this->disk_cache->purge_all( 'manual' );
+				$this->flash(
+					'success',
+					sprintf(
+						/* translators: %d: number of cached pages removed. */
+						__( 'Disk Cache cleared (%d cached page(s) removed).', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						(int) $count
+					)
+				);
+				$this->redirect_to_page_cache();
+			}
+
+			if ( 'selftest' === $action ) {
+				$test = $this->disk_cache->run_self_test();
+				$this->flash(
+					! empty( $test['pass'] ) ? 'success' : 'error',
+					! empty( $test['pass'] )
+						? __( 'Disk Cache self-test passed: guest request received MISS then HIT.', 'rl-cache-performance-for-cpanel-with-nginx-caching' )
+						: sprintf(
+							/* translators: %s: self-test failure reason. */
+							__( 'Disk Cache self-test failed: %s', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+							(string) $test['message']
+						),
+					array(
+						__( 'First request', 'rl-cache-performance-for-cpanel-with-nginx-caching' )  => (string) $test['first'],
+						__( 'Second request', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) => (string) $test['second'],
+					)
+				);
+				$this->redirect_to_page_cache();
+			}
+
+			if ( 'purge_page' === $action ) {
+				if ( ! $this->disk_cache->is_active() ) {
+					$this->flash( 'error', __( 'Disk Cache is not active, so nothing was purged.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) );
+					$this->redirect_to_page_cache();
+				}
+
+				$entry  = isset( $_POST['rlcp_cache_entry'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['rlcp_cache_entry'] ) ) : '';
+				$result = $this->disk_cache->purge_cached_page( $entry, 'manual' );
+
+				if ( ! empty( $result['removed'] ) ) {
+					$this->flash(
+						'success',
+						sprintf(
+							/* translators: 1: page URL or path, 2: number of files removed. */
+							__( 'Cached page cleared: %1$s (%2$d file(s)).', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+							(string) $result['url'],
+							(int) $result['removed']
+						)
+					);
+				} else {
+					$this->flash( 'error', __( 'That cached page was not found. Reload the page and try again.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) );
+				}
+
+				$this->redirect_to_page_cache();
+			}
+
+			if ( 'save' === $action ) {
+				$raw   = isset( $_POST['rlcp_disk_cache'] ) && is_array( $_POST['rlcp_disk_cache'] ) ? wp_unslash( $_POST['rlcp_disk_cache'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitised by RLCP_Disk_Cache::sanitize_settings().
+				$clean = $this->disk_cache->sanitize_settings( $raw );
+				$mode  = $this->disk_cache->mode( true );
+				$want  = ! empty( $clean['enabled'] );
+
+				if ( $want && RLCP_Cache_Mode::MODE_DISK !== $mode['mode'] ) {
+					$this->flash( 'error', RLCP_Cache_Mode::mode_sentence( $mode ) );
+					$this->redirect_to_page_cache();
+				}
+
+				$serve_wanted = ! empty( $clean['serve_without_php'] );
+				$active       = $this->disk_cache->is_active();
+
+				if ( ! $want ) {
+					$clean['enabled']                    = 0;
+					$clean['serve_without_php']          = 0;
+					$clean['serve_without_php_verified'] = 0;
+					$this->disk_cache->save_settings( $clean );
+
+					if ( $active ) {
+						$result = $this->disk_cache->disable();
+						$this->flash( 'success', (string) $result['message'] );
+					} else {
+						$this->flash( 'success', __( 'Page Cache settings saved. Disk Cache is off.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) );
+					}
+
+					$this->redirect_to_page_cache();
+				}
+
+				$clean['enabled']                    = 1;
+				$clean['serve_without_php']          = 0;
+				$clean['serve_without_php_verified'] = 0;
+				$this->disk_cache->save_settings( $clean );
+
+				if ( ! $active ) {
+					$result = $this->disk_cache->enable();
+
+					if ( empty( $result['ok'] ) ) {
+						$this->flash( 'error', (string) $result['message'], isset( $result['details'] ) ? (array) $result['details'] : array() );
+						$this->redirect_to_page_cache();
+					}
+
+					$details = isset( $result['details'] ) ? (array) $result['details'] : array();
+					$message = (string) $result['message'];
+					$type    = 'success';
+
+					if ( $serve_wanted ) {
+						$ht = $this->disk_cache->enable_serve_without_php();
+
+						if ( empty( $ht['ok'] ) ) {
+							$message = sprintf(
+								/* translators: 1: enable message, 2: htaccess failure reason. */
+								__( '%1$s Serve without PHP could not be enabled: %2$s', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+								$message,
+								(string) $ht['message']
+							);
+							$type = 'warning';
+						} else {
+							$details = array_merge( $details, isset( $ht['details'] ) ? (array) $ht['details'] : array() );
+							$message = $message . ' ' . (string) $ht['message'];
+						}
+					}
+
+					$this->flash( $type, $message, $details );
+					$this->redirect_to_page_cache();
+				}
+
+				$config = $this->disk_cache->write_config_file();
+
+				if ( is_wp_error( $config ) ) {
+					$this->flash( 'error', $config->get_error_message() );
+					$this->redirect_to_page_cache();
+				}
+
+				$this->disk_cache->purge_all( 'settings' );
+
+				if ( $serve_wanted ) {
+					$ht = $this->disk_cache->enable_serve_without_php();
+
+					if ( empty( $ht['ok'] ) ) {
+						$settings                               = $this->disk_cache->get_settings();
+						$settings['serve_without_php']          = 0;
+						$settings['serve_without_php_verified'] = 0;
+						update_option( RLCP_Disk_Cache::SETTINGS_OPTION, $settings, false );
+						$this->flash(
+							'warning',
+							sprintf(
+								/* translators: %s: htaccess failure reason. */
+								__( 'Page Cache settings saved, but Serve without PHP could not be enabled: %s', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+								(string) $ht['message']
+							),
+							isset( $ht['details'] ) ? (array) $ht['details'] : array()
+						);
+						$this->redirect_to_page_cache();
+					}
+
+					$this->flash( 'success', __( 'Page Cache settings saved and Serve without PHP enabled.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ), isset( $ht['details'] ) ? (array) $ht['details'] : array() );
+					$this->redirect_to_page_cache();
+				}
+
+				$off = $this->disk_cache->disable_serve_without_php();
+
+				if ( empty( $off['ok'] ) ) {
+					$this->flash( 'warning', (string) $off['message'] );
+					$this->redirect_to_page_cache();
+				}
+
+				$this->flash( 'success', __( 'Page Cache settings saved and cached pages were cleared.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) );
+				$this->redirect_to_page_cache();
+			}
+
+			$this->flash( 'error', __( 'Unknown Page Cache action.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) );
+			$this->redirect_to_page_cache();
+		}
+
+		/**
+		 * Redirect back to the Page Cache panel.
+		 *
+		 * @return void
+		 */
+		private function redirect_to_page_cache() {
+			wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE_SLUG . '#rlcp-tab-page_cache' ) );
+			exit;
 		}
 
 		/**
@@ -1279,56 +2569,33 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 		}
 
 		/**
-		 * Render the settings form as tabbed panels.
+		 * Render the settings sections inside one options.php form.
 		 *
-		 * Every panel stays inside the same options.php form so one Save
-		 * button persists the whole option array.
+		 * Each section is its own panel controlled by the vertical menu.
 		 *
+		 * @param array $sections Settings section definitions.
 		 * @return void
 		 */
-		private function render_settings_tabs() {
-			$sections = array(
-				'api'       => array(
-					'label'   => __( 'API &amp; Credentials', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
-					'section' => 'rlcp_api_section',
-				),
-				'purge'     => array(
-					'label'   => __( 'Automatic Purge', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
-					'section' => 'rlcp_purge_section',
-				),
-				'headers'   => array(
-					'label'   => __( 'Cache Headers', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
-					'section' => 'rlcp_headers_section',
-				),
-				'scripts'   => array(
-					'label'   => __( 'Scripts', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
-					'section' => 'rlcp_scripts_section',
-				),
-				'async_css' => array(
-					'label'   => __( 'Async CSS', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
-					'section' => 'rlcp_async_css_section',
-				),
-			);
+		private function render_settings_panels( array $sections ) {
 			?>
-			<div class="rlcp-tabs rlcp-tabs--inner" data-rlcp-tabs data-rlcp-tab-memory="rlcp_active_settings_tab">
-				<nav class="rlcp-tabs__list rlcp-tabs__list--secondary" role="tablist" aria-label="<?php esc_attr_e( 'Settings sections', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?>" data-rlcp-tablist>
-					<?php $first = true; ?>
-					<?php foreach ( $sections as $key => $conf ) : ?>
-						<?php
-						$active = $first;
-						$first  = false;
-						?>
-						<button type="button" class="rlcp-tab<?php echo $active ? ' is-active' : ''; ?>" id="rlcp-settings-btn-<?php echo esc_attr( $key ); ?>" role="tab" aria-controls="rlcp-settings-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo $active ? 'true' : 'false'; ?>" tabindex="<?php echo $active ? '0' : '-1'; ?>" data-rlcp-tab="<?php echo esc_attr( $key ); ?>"><?php echo wp_kses_post( $conf['label'] ); ?></button>
-					<?php endforeach; ?>
-				</nav>
-				<div class="rlcp-tab-panels" data-rlcp-tab-panels>
-					<?php foreach ( $sections as $key => $conf ) : ?>
-						<div class="rlcp-tab-panel" id="rlcp-settings-<?php echo esc_attr( $key ); ?>" role="tabpanel" aria-labelledby="rlcp-settings-btn-<?php echo esc_attr( $key ); ?>" data-rlcp-tab-panel="<?php echo esc_attr( $key ); ?>">
-							<?php $this->render_settings_section( $conf['section'] ); ?>
-						</div>
-					<?php endforeach; ?>
-				</div>
-			</div>
+			<form method="post" action="options.php" id="rlcp-settings-form" class="rlcp-settings-form">
+				<?php settings_fields( RLCP_Settings::OPTION_GROUP ); ?>
+				<?php foreach ( $sections as $key => $conf ) : ?>
+					<section class="rlcp-tab-panel" id="rlcp-settings-<?php echo esc_attr( $key ); ?>" role="tabpanel" aria-labelledby="rlcp-menu-btn-<?php echo esc_attr( $key ); ?>" data-rlcp-tab-panel="<?php echo esc_attr( $key ); ?>">
+						<section class="rlcp-card" id="rlcp-settings-card-<?php echo esc_attr( $key ); ?>">
+							<div class="rlcp-card__head">
+								<h2 class="rlcp-card__title"><?php echo wp_kses_post( (string) $conf['label'] ); ?></h2>
+							</div>
+							<div class="rlcp-card__body">
+								<?php $this->render_settings_section( $conf['section'] ); ?>
+								<div class="rlcp-settings-actions">
+									<button type="submit" class="button button-primary rlcp-btn rlcp-btn--primary"><?php esc_html_e( 'Save settings', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></button>
+								</div>
+							</div>
+						</section>
+					</section>
+				<?php endforeach; ?>
+			</form>
 			<?php
 		}
 
@@ -1384,8 +2651,11 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 			$cron_disabled = defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON;
 			$stuck         = $pending > 0 && ! $next_run;
 
+						$cache_mode = $this->disk_cache ? $this->disk_cache->mode() : array();
+
 						$rows = array(
 							__( 'Environment', 'rl-cache-performance-for-cpanel-with-nginx-caching' )     => $is_production ? __( 'Production', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) : __( 'Not production', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+							__( 'Page cache mode', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) => ! empty( $cache_mode['label'] ) ? (string) $cache_mode['label'] : '—',
 							__( 'NGINX caching', 'rl-cache-performance-for-cpanel-with-nginx-caching' )   => $state_label,
 							__( 'Credentials', 'rl-cache-performance-for-cpanel-with-nginx-caching' )     => $configured ? __( 'Configured', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) : __( 'Incomplete', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
 							__( 'Token storage', 'rl-cache-performance-for-cpanel-with-nginx-caching' )   => $this->secret_storage_label(),
@@ -1459,7 +2729,7 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 								'title'  => __( 'Credentials are incomplete', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
 								'hint'   => __( 'Add the cPanel URL, username, and API token, then save.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
 								'action' => __( 'Open the settings', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
-								'href'   => '#rlcp-settings-api',
+								'href'   => '#rlcp-tab-connection',
 							),
 							'auth'                => array(
 								'title'  => __( 'cPanel rejected the credentials', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
@@ -1531,13 +2801,13 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 					'tone'  => 'any',
 					'tag'   => __( 'Works on any host', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
 					'title' => __( 'Script defer, delay scripts and async CSS', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
-					'text'  => __( 'These are WordPress output filters and work on any WordPress host, with or without NGINX or cPanel. Configure them in the Settings tab under Scripts and Async CSS. None of them requires cPanel credentials.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					'text'  => __( 'These are WordPress output filters and work on any WordPress host, with or without NGINX or cPanel. Configure them in the Optimize group under Scripts and CSS. None of them requires cPanel credentials.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
 				),
 				array(
 					'tone'  => 'cache',
 					'tag'   => __( 'Only with a shared cache', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
 					'title' => __( 'Front-end cache headers', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
-					'text'  => __( 'Only useful when a shared cache reads these headers: cPanel NGINX, a CDN or another reverse proxy. Without one, leave it off in the Settings tab under Cache Headers.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					'text'  => __( 'Only useful when a shared cache reads these headers: cPanel NGINX, a CDN or another reverse proxy. Without one, leave it off in the Cache group under Cache Headers.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
 				),
 			);
 			?>
@@ -1578,7 +2848,7 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 								'label' => __( 'Save cPanel credentials', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
 								'hint'  => __( 'URL, username, and API token', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
 								'done'  => $this->settings->is_configured(),
-								'href'  => '#rlcp-settings-api',
+								'href'  => '#rlcp-tab-connection',
 							),
 							array(
 								'label' => __( 'Verify the connection', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
@@ -1640,7 +2910,7 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 					</span>
 				</div>
 				<div class="rlcp-card__body">
-					<p class="rlcp-field__hint rlcp-setup__note"><?php esc_html_e( 'This checklist only applies to cache purges. Script defer, Delay scripts and Async CSS can be used without cPanel credentials.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
+					<p class="rlcp-field__hint rlcp-setup__note"><?php esc_html_e( 'This checklist only applies to cache purges. Script defer, Delay scripts and CSS optimisation can be used without cPanel credentials.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
 					<ol class="rlcp-steps">
 						<?php foreach ( $steps as $index => $step ) : ?>
 							<li class="rlcp-step<?php echo $step['done'] ? ' is-done' : ''; ?>">
@@ -1792,6 +3062,64 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 		}
 
 		/**
+		 * Disk Cache usage card shown on Overview while Disk Cache is active.
+		 *
+		 * @return void
+		 */
+		private function render_disk_cache_usage() {
+			if ( ! $this->disk_cache || ! $this->disk_cache->is_active() ) {
+				return;
+			}
+
+			$stats = $this->disk_stats();
+
+			if ( ! is_array( $stats ) ) {
+				return;
+			}
+
+			$max_bytes = (int) $stats['max_size_bytes'];
+			$used      = (int) $stats['size_bytes'];
+			$percent   = $max_bytes > 0 ? min( 100, ( $used / $max_bytes ) * 100 ) : 0;
+			?>
+			<section class="rlcp-card">
+				<div class="rlcp-card__head">
+					<h2 class="rlcp-card__title"><?php esc_html_e( 'Disk Cache', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></h2>
+					<span class="rlcp-pill rlcp-pill--ok"><?php esc_html_e( 'Active', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></span>
+				</div>
+				<div class="rlcp-card__body">
+					<dl class="rlcp-facts">
+						<div class="rlcp-facts__row">
+							<dt class="rlcp-facts__label"><?php esc_html_e( 'Disk space used', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></dt>
+							<dd class="rlcp-facts__value">
+								<?php
+								printf(
+									/* translators: 1: used cache size, 2: maximum cache size, 3: percentage of the limit used. */
+									esc_html__( '%1$s of %2$s (%3$s%%)', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+									esc_html( (string) $stats['size_human'] ),
+									esc_html( size_format( $max_bytes ) ),
+									esc_html( number_format_i18n( $percent, 1 ) )
+								);
+								?>
+							</dd>
+						</div>
+						<div class="rlcp-facts__row">
+							<dt class="rlcp-facts__label"><?php esc_html_e( 'Cached pages', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></dt>
+							<dd class="rlcp-facts__value"><?php echo esc_html( (string) (int) $stats['pages'] ); ?></dd>
+						</div>
+						<div class="rlcp-facts__row">
+							<dt class="rlcp-facts__label"><?php esc_html_e( 'Max files', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></dt>
+							<dd class="rlcp-facts__value"><?php echo esc_html( number_format_i18n( (int) $stats['max_files'] ) ); ?></dd>
+						</div>
+					</dl>
+					<p class="rlcp-field__hint" style="margin-bottom:0;">
+						<a href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::PAGE_SLUG . '#rlcp-tab-page_cache' ) ); ?>"><?php esc_html_e( 'Manage Page Cache', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></a>
+					</p>
+				</div>
+			</section>
+			<?php
+		}
+
+		/**
 		 * Last connection test breakdown.
 		 *
 		 * @param array $test Stored test result.
@@ -1893,6 +3221,13 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 		 */
 		private function status_state( array $status ) {
 			if ( ! $this->settings->is_configured() ) {
+				if ( $this->disk_cache && $this->disk_cache->is_active() ) {
+					return array(
+						'tone'  => 'ok',
+						'label' => __( 'Disk cache active', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					);
+				}
+
 				return array(
 					'tone'  => 'warn',
 					'label' => __( 'Not configured', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
@@ -2094,6 +3429,12 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 				</div>
 			</section>
 			<?php
+			/**
+			 * Fires after the purge history on the Activity tab.
+			 *
+			 * @since 1.1.0
+			 */
+			do_action( 'rlcp_activity_after_history' );
 		}
 
 		// ------------------------------------------------------------------
@@ -2179,7 +3520,7 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 		}
 
 		/**
-		 * Admin bar purge link.
+		 * Admin bar menu with status, page cache, clear cache and settings links.
 		 *
 		 * @param WP_Admin_Bar $admin_bar Admin bar instance.
 		 * @return void
@@ -2189,12 +3530,55 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 				return;
 			}
 
+			$parent_id = self::PAGE_SLUG;
+
 			$admin_bar->add_node(
 				array(
-					'id'    => 'rl-cache-performance-for-cpanel-with-nginx-caching-purge',
-					'title' => $this->admin_bar_icon() . '<span class="ab-label">' . esc_html__( 'Purge Nginx Cache', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) . '</span>',
-					'href'  => $this->get_purge_url(),
-					'meta'  => array( 'title' => esc_html__( 'Purge cPanel Nginx cache now', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) ),
+					'id'    => $parent_id,
+					'title' => $this->admin_bar_icon() . '<span class="ab-label">' . esc_html__( 'RL Cache', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) . '</span>',
+					'href'  => admin_url( 'admin.php?page=' . self::PAGE_SLUG ),
+					'meta'  => array( 'title' => esc_html__( 'RL Cache Performance', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) ),
+				)
+			);
+
+			$admin_bar->add_node(
+				array(
+					'id'     => $parent_id . '-status',
+					'parent' => $parent_id,
+					'title'  => esc_html__( 'Status', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					'href'   => admin_url( 'admin.php?page=' . self::PAGE_SLUG ),
+				)
+			);
+
+			$admin_bar->add_node(
+				array(
+					'id'     => $parent_id . '-page-cache',
+					'parent' => $parent_id,
+					'title'  => esc_html__( 'Page Cache', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					'href'   => admin_url( 'admin.php?page=' . self::PAGE_SLUG . '#rlcp-tab-page_cache' ),
+				)
+			);
+
+			$clear_label = $this->clear_cache_menu_label();
+
+			if ( '' !== $clear_label ) {
+				$admin_bar->add_node(
+					array(
+						'id'     => $parent_id . '-purge',
+						'parent' => $parent_id,
+						'title'  => esc_html( $clear_label ),
+						'href'   => $this->get_purge_url(),
+						'meta'   => array( 'title' => esc_html__( 'Clear the available page cache now', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) ),
+					)
+				);
+			}
+
+			$admin_bar->add_node(
+				array(
+					'id'     => $parent_id . '-settings',
+					'parent' => $parent_id,
+					'title'  => esc_html__( 'Settings', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					'href'   => admin_url( 'admin.php?page=' . self::PAGE_SLUG . '#rlcp-tab-connection' ),
 				)
 			);
 		}
