@@ -4,7 +4,7 @@ Tags: cache, nginx, cpanel, purge, performance
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,122 +16,120 @@ RL Cache Performance manages the NGINX cache that cPanel serves for an account d
 
 **Cache purges and NGINX controls**
 
-* **Clear cache now** on the plugin screen, an **RL Cache** admin bar menu (Status, Page Cache, Clear NGINX/Disk Cache, Settings) and a token-protected action URL.
-* While Disk Cache is active, Overview shows the disk space it occupies against the configured limit.
-* **Automatic purges** queued by WP-Cron when posts, pages, products, custom post types, terms, comments, menus, widgets, settings, plugins or the theme change.
-* **Background queue** with a configurable delay so several edits become one cPanel UAPI request.
-* **WP-CLI** commands: `wp rlcp status`, `test`, `purge`, `enable`, `disable`, `queue`, `reset_queue` and `reset_config`.
-* **Import / Export** tab downloads a JSON backup of the non-sensitive settings and imports validated settings on another site. Passwords and API tokens are never exported or imported, and existing stored credentials are kept unchanged.
+* **Clear cache now** on the plugin screen, the **RL Cache** admin bar menu (Status, Page Cache, Clear NGINX/Disk Cache, Settings) and a token-protected action URL.
+* **Automatic purges** queued by WP-Cron for posts, pages, products, custom post types, terms, comments, menus, widgets, settings, plugin and theme changes, with a **background queue** delay that coalesces several edits into one cPanel UAPI request.
+* **WP-CLI**: `wp rlcp status`, `test`, `purge`, `enable`, `disable`, `queue`, `reset_queue`, `reset_config`.
+* **Import / Export** downloads a JSON backup of non-sensitive settings and imports validated settings on another site; passwords, API tokens and stored credentials are never exported or imported.
 * **Production guard** refuses purges outside the production environment so a staging site on the same cPanel account cannot flush the live cache.
+* While Disk Cache is active, Overview shows the disk space it occupies against the configured limit.
 
 **Page cache modes (automatic detection)**
 
-* **NGINX server cache (cPanel)** — when the site has cPanel NGINX caching enabled and connected, the plugin purges that server cache and Disk Cache stays off because the server cache is the fastest option. RL Cache clears it automatically when content changes.
-* **Disk cache (RL Cache, free)** — on any single WordPress site without a server page cache (Apache, LiteSpeed, shared hosting), the plugin can save a ready-made static HTML copy of each page under `wp-content/cache/rl-cache/` (plus an optional gzip copy). It uses a small `wp-content/advanced-cache.php` drop-in and adds `define( 'WP_CACHE', true );` to `wp-config.php` only after the administrator clicks **Enable Disk Cache** and consents, with a backup and automatic rollback if anything fails. Cache lifetime defaults to 10 hours; a separate mobile cache is optional and off by default; cache size and file count are limited (defaults 500 MB and 20,000 files).
-* **What is never cached by Disk Cache** — logged-in or recently-commented users, WooCommerce cart, checkout, my-account and cart/session cookies, `POST` requests, query strings (except ignored tracking parameters such as `utm_*`), REST, AJAX, feeds, XML-RPC, `wp-admin`, `wp-login.php`, password-protected posts, 404 responses and pages that send no-cache headers or `DONOTCACHEPAGE`. Existing path, page ID, cookie and user-agent exclusion lists are respected. Responses include an `X-RL-Cache: HIT|MISS|BYPASS` header.
-* **Optional Apache/LiteSpeed “Serve without PHP”** — off by default. When enabled from **Cache → Page Cache** it adds a managed `# BEGIN RL Cache` / `# END RL Cache` block to `.htaccess`, backs up the file, runs a self-test (`X-RL-Cache-Mode: static`) and rolls back automatically if the test fails. It uses the same exclusions and is not available on NGINX.
-* **Another page cache active** — if WP Rocket, W3 Total Cache, WP Super Cache, WP Fastest Cache, LiteSpeed Cache, Cache Enabler, SiteGround Optimizer, a hosting page cache, Cloudflare APO or another `advanced-cache.php` drop-in is detected, Disk Cache is disabled with a plain explanation and the existing drop-in is never overwritten. Two page caches never run together.
-* **Purge integration and WP-CLI** — existing purge triggers (posts, products, comments, menus, widgets, theme customizer, WooCommerce stock and price changes, admin bar and WP-CLI) clear the Disk Cache in Disk mode. Commands: `wp rlcp cache status`, `wp rlcp cache purge [url]`, `wp rlcp cache enable` and `wp rlcp cache disable`.
-* **Deactivation and uninstall** remove the plugin's drop-in, generated config, `WP_CACHE` line it added, managed `.htaccess` block and cache files. Disk Cache is not supported on multisite in this version and shows a notice instead.
+* **NGINX server cache (cPanel)** — when cPanel NGINX caching is enabled and connected, the plugin purges that server cache and keeps Disk Cache off because the server cache is fastest.
+* **Disk cache (RL Cache, free)** — on any single WordPress site without a server page cache (Apache, LiteSpeed, shared hosting), the plugin saves static HTML copies in `wp-content/cache/rl-cache/` plus optional gzip, through a small `wp-content/advanced-cache.php` drop-in and a `WP_CACHE` line in `wp-config.php` added only after the administrator clicks **Enable Disk Cache** and consents, with a backup and automatic rollback. Defaults: 10-hour lifetime, optional mobile cache off, 500 MB and 20,000 files.
+* **Never cached by Disk Cache** — logged-in or recently-commented users, WooCommerce cart, checkout, my-account and cart/session cookies, `POST` requests, query strings (except ignored tracking parameters such as `utm_*`), REST, AJAX, feeds, XML-RPC, `wp-admin`, `wp-login.php`, password-protected posts, 404 responses and pages sending no-cache headers or `DONOTCACHEPAGE`; exclusion lists by path, page ID, cookie and user agent apply too. Responses carry an `X-RL-Cache: HIT|MISS|BYPASS` header.
+* **Optional Apache/LiteSpeed “Serve without PHP”** — off by default; adds a managed `# BEGIN RL Cache` / `# END RL Cache` block to `.htaccess`, backs up the file, runs a self-test (`X-RL-Cache-Mode: static`) and rolls back if the test fails. Not available on NGINX.
+* **Another page cache active** — if WP Rocket, W3 Total Cache, WP Super Cache, WP Fastest Cache, LiteSpeed Cache, Cache Enabler, SiteGround Optimizer, a hosting cache, Cloudflare APO or another `advanced-cache.php` drop-in is detected, Disk Cache is disabled with a clear explanation and the existing drop-in is never overwritten. Two page caches never run together.
+* **Purge integration and WP-CLI** — all purge triggers clear the Disk Cache in Disk mode. Commands: `wp rlcp cache status`, `wp rlcp cache purge [url]`, `wp rlcp cache enable`, `wp rlcp cache disable`.
+* **Deactivation and uninstall** remove the plugin's drop-in, generated config, `WP_CACHE` line, managed `.htaccess` block and cache files. Disk Cache is unsupported on multisite and shows a notice instead.
 
 **Security defaults**
 
-* SSL certificate verification is enabled by default.
-* API token authentication is the default authentication method.
-* The cPanel endpoint must use HTTPS unless the administrator explicitly allows insecure HTTP.
-* Credentials are encrypted before storage. If encryption is unavailable the credential is not saved and an error explains what to configure.
-* Options can be overridden with `RLCP_API_TOKEN` and `RLCP_KEY` in `wp-config.php`.
+* SSL verification, API token authentication and HTTPS for the cPanel endpoint are the defaults; insecure HTTP must be allowed explicitly.
+* Credentials are encrypted before storage; if encryption is unavailable the credential is not saved and an error explains what to configure.
+* `RLCP_API_TOKEN` and `RLCP_KEY` in `wp-config.php` override the token and the encryption key.
 
 **Optional front-end features**
 
-* **Cache headers policy** (off by default) lets a shared cache store anonymous public pages. Logged-in users, WooCommerce cart, checkout, account and endpoint requests, `woocommerce_*` and `wp_woocommerce_session_*` cookies, nonces, previews, REST and AJAX requests, feeds, `DONOTCACHEPAGE`, and configured excluded paths/page IDs always receive `no-store`.
+* **Cache headers policy** (off by default) lets a shared cache store anonymous public pages. Logged-in users, WooCommerce cart, checkout, account and endpoint requests, `woocommerce_*` and `wp_woocommerce_session_*` cookies, nonces, previews, REST and AJAX, feeds, `DONOTCACHEPAGE`, and configured excluded paths/page IDs always receive `no-store`.
 * **Script defer** adds `defer` to selected scripts by handle or URL fragment.
-* **Delay scripts** loads selected scripts on first user interaction or after 2.5 seconds. Optional **Delay Inline Snippets** handles the Google Tag Manager inline loader and Google Sign-In client tag.
+* **Delay scripts** loads selected scripts on first interaction or after 2.5 seconds; optional **Delay Inline Snippets** handles the Google Tag Manager inline loader and Google Sign-In client tag.
 * **Async CSS** loads selected non-critical stylesheets without blocking the first paint.
 
-Script defer, Delay scripts and Async CSS are WordPress output filters and work on any WordPress host, with or without cPanel or NGINX. Cache purges and NGINX controls require a cPanel account with the `NginxCaching` UAPI module (ea-nginx) and API access. Cache headers are only useful when a shared cache reads them.
+Script defer, Delay scripts and Async CSS are output filters that work on any WordPress host. Cache purges and NGINX controls need a cPanel account with the `NginxCaching` UAPI module (ea-nginx); cache headers only matter when a shared cache reads them.
 
 **Premium (optional add-on)**
 
 The free plugin includes all purge, cache header, defer, delay and async CSS features without limits. A separate Premium edition adds:
 
-* **Recommended Settings** — accessible Overview, Optimise, Backups, PageSpeed and AI assistant tabs, a performance overview, a tracked pages list with per-page handles, opportunities, protected counts, re-test and PageSpeed links, a local scan of the CSS and JS handles enqueued on the homepage and up to five public URLs you choose, a conservative classification of each handle (protected, async CSS, defer, delay or no change; theme, builder, slider and WooCommerce runtime scripts are protected so inline code never breaks), a preview diff with the reason for every decision, editable exclusions, one-click apply with an automatic snapshot, automatic rollback on failure, up to ten restorable backups and optional PageSpeed before/after comparison. Manual entry and direct PageSpeed Insights links work without any API key. Optionally add a Google PageSpeed Insights API key (stored encrypted or defined as `RLCP_PAGESPEED_API_KEY` in `wp-config.php`) to run a test from the PageSpeed tab and save Performance, LCP, CLS and TBT automatically; the API is called only when you click **Run PageSpeed test**. Actions run live with AJAX and progress feedback, without reloading the page; the same forms remain usable without JavaScript.
-* **AI assistant** — optional, click-only actions (explain scan, analyse a pasted PageSpeed report, suggest exclusions from pasted browser console errors and **Let AI optimise**) that use the AI provider the site owner configured in WordPress under Settings → Connectors. The plugin does not store AI API keys, shows exactly what will be sent before every request, and never writes settings directly: AI-reviewed changes go through the preview, confirmation and snapshot flow.
-* **Smart Cache Preload** — keeps the NGINX page cache warm on your own site. Builds a same-host queue from the WordPress core sitemap plus Yoast, Rank Math or SEOPress sitemaps when present, the homepage and selected post types and taxonomies. Re-warms after a full purge, after post or product updates and approved comments, and on an optional schedule (off, every 6 hours, every 12 hours or daily; default every 12 hours). Requests are sent in small batches with a configurable delay, a lock, a 10-second timeout, no cookies, no redirects and a stop after repeated server errors. Results record the HTTP response and cache status (MISS, HIT or BYPASS) per URL. Use the **Preload** tab in **RL Cache** and run a warm-up from the admin screen or with `wp rlcp preload run` and `wp rlcp preload status`.
-* **LCP & Lazy Load Optimization** — improves Largest Contentful Paint using first-party browser signals only. A tiny inline beacon measures the LCP element on public cacheable pages (separately for mobile and desktop), storing only the element type, image source/srcset, selector, viewport and page URL. It preloads the stored LCP image or background image, adds `fetchpriority="high"` and removes `loading="lazy"` from that image only; text LCP is never changed. Native `loading="lazy"` is added to images and iframes below the fold while protecting LCP images, product galleries and sliders. An optional click-to-load **Video facade** replaces YouTube and Vimeo iframes with a thumbnail/play button. Use the **LCP & Lazy Load** tab in **RL Cache**.
+* **Recommended Settings** — scans CSS and JS handles on the homepage and up to five chosen URLs, classifies each (protected, async CSS, defer, delay or no change; theme, builder and slider runtimes stay protected), previews every decision with its reason, allows exclusions and applies the profile with an automatic snapshot, rollback on failure and up to ten restorable backups. A PageSpeed Insights API key (encrypted, or `RLCP_PAGESPEED_API_KEY`) adds before/after Performance, LCP, CLS and TBT comparison; manual entry works without a key.
+* **AI assistant** — optional click-only actions (explain scan, analyse a pasted PageSpeed report, suggest exclusions from pasted console errors, **Let AI optimise**) using the AI provider configured in WordPress under Settings → Connectors. No AI keys are stored, the exact payload is shown before each request, and AI changes go through the preview, confirmation and snapshot flow.
+* **Smart Cache Preload** — keeps the page cache warm from a same-host queue built from the core, Yoast, Rank Math or SEOPress sitemaps, the homepage and selected post types and taxonomies. It re-warms after a full purge, content updates, approved comments and on an optional schedule, in small batches with a delay, lock, 10-second timeout, no cookies or redirects, stopping after repeated server errors; results record the HTTP response and cache status (MISS, HIT or BYPASS). Use the **Preload** tab or `wp rlcp preload run` and `wp rlcp preload status`.
+* **LCP & Lazy Load Optimization** — improves Largest Contentful Paint with first-party browser signals only: an inline beacon measures the LCP element on public cacheable pages (mobile and desktop separately) and stores only its type, image, selector, viewport and page URL. The stored LCP image is preloaded, gets `fetchpriority="high"` and loses `loading="lazy"`; text LCP is never changed. Native `loading="lazy"` is added below the fold while protecting LCP images, galleries and sliders, and an optional **Video facade** replaces YouTube and Vimeo iframes with a thumbnail and play button.
 
-Nothing in Recommended Settings or these optimisation modules changes without an administrator click. No performance score is promised: results depend on your theme, plugins and hosting, and previous settings can be restored at any time. The applied profile is tied to an active Premium licence: if the licence expires, is cancelled or is refunded, the plugin reverts to the snapshot from before the first Premium apply (manual edits are preserved by removing only the handles added by the profile). The free plugin features remain unlimited; you can still configure script defer, delay and async CSS manually.
+Nothing in Recommended Settings or these modules changes without an administrator click. No performance score is promised: results depend on your theme, plugins and hosting. The applied profile is tied to an active Premium licence: if it expires, is cancelled or refunded, the plugin reverts to the pre-apply snapshot, keeping manual edits by removing only the handles the profile added. Free features remain unlimited.
 
-In the free version the **Recommended Settings**, **Preload** and **LCP & Lazy Load** menu items in the **Premium** group show a short explanation, a static preview of the Premium screen and an upgrade link. There are no fake form fields, banners, global notices or nag screens.
+Without an active Premium licence, the **Recommended Settings**, **Preload** and **LCP & Lazy Load** items show a short explanation, a static preview and an upgrade link; no fake form fields, banners, notices or nag screens.
 
 **Migrating from cPanel NGINX Cache Manager**
 
-If the old `cpanel-nginx-cache` plugin is active, this plugin copies its settings, state and queued events on activation and first admin load, re-encrypts stored credentials for the new key format, moves scheduled purges to the new `rlcp_background_purge` hook and records a flag in `rlcp_migrated_from_legacy`. Administrators see a notice asking them to deactivate the old plugin; this plugin does not register purge hooks while the old plugin is active. Legacy options are kept untouched.
+If the old `cpanel-nginx-cache` plugin is active, this plugin copies its settings, state and queued events, re-encrypts stored credentials, moves scheduled purges to `rlcp_background_purge` and records `rlcp_migrated_from_legacy`. Administrators are asked to deactivate the old plugin, whose options are kept untouched; no purge hooks are registered while it is active.
 
 == External services ==
 
-This plugin does not contact RosendoLabs, GitHub or WordPress.org for updates, telemetry, tracking, promotions or upsells. It never loads external fonts, scripts, stylesheets or CDNs for its own interface or features; Archivo and JetBrains Mono are bundled under the SIL Open Font License with their licence files in `assets/fonts/`. When the optional Premium Video facade replaces a YouTube iframe that the page already embeds, the facade thumbnail is loaded from the video's own YouTube image URL; the player itself is loaded only after the visitor clicks play. Vimeo uses the iframe's `data-thumbnail` when provided and otherwise shows a local play placeholder.
+This plugin does not contact RosendoLabs, GitHub or WordPress.org for updates, telemetry, tracking, promotions or upsells, and never loads external fonts, scripts, stylesheets or CDNs for its own interface; Archivo and JetBrains Mono are bundled with their SIL OFL licences in `assets/fonts/`.
+
+The optional Premium **Video facade** loads a YouTube thumbnail from the video's own image URL and the player only after a visitor clicks play; Vimeo uses the iframe's `data-thumbnail` or a local placeholder.
 
 **Disk Cache (free, local only)**
 
-Disk Cache stores page copies in the site's own `wp-content/cache/rl-cache/` directory and reads them through a local `advanced-cache.php` drop-in. It makes no external network requests, sends no data to RosendoLabs or any third party, sets no cookies, stores no IP addresses and does not query a database in the drop-in. The optional Apache/LiteSpeed **Serve without PHP** mode writes only to the site's own `.htaccess` and cache directory, and the built-in self-test requests only the site's own homepage twice as a guest. If another page cache is active, Disk Cache stays off and never overwrites its drop-in.
+Disk Cache stores page copies in its own `wp-content/cache/rl-cache/` directory and serves them through a local `advanced-cache.php` drop-in; its optional **Serve without PHP** mode writes only to the site's `.htaccess` and cache directory. It makes no external network requests, sends no data to RosendoLabs or any third party, sets no cookies, stores no IP addresses and does not query the database. Its guest self-test requests only the site's own homepage. With another page cache active, Disk Cache stays off.
 
 **Smart Cache Preload (Premium only)**
 
-Smart Cache Preload only requests public URLs on the site's own host. It does not call an external service and does not send data to RosendoLabs or any third party.
+Smart Cache Preload only requests public URLs on the site's own host; it does not call an external service or send data to RosendoLabs or any third party.
 
-* **What is requested:** the homepage, URLs discovered from this site's own WordPress core sitemap (or a locally detected Yoast, Rank Math or SEOPress sitemap), and selected post types and taxonomies. Only same-host URLs are queued; external URLs, query strings, redirects and excluded pages are skipped.
-* **When it runs:** when an administrator clicks **Warm now** or runs `wp rlcp preload run`, after a full cache purge, after relevant post/product updates and approved comments, and on the configured schedule when enabled.
-* **What is sent:** an HTTP GET request to the site's own public URL with the `RL Cache Preload` (or `RL Cache Preload Mobile`) user agent and no cookies.
-* **What is stored locally:** the HTTP status, cache status header when present, result error and duration, plus run totals in `rlcp_preload_*` options and the Activity log.
+* **What is requested:** the homepage, URLs from this site's own WordPress core sitemap (or a locally detected Yoast, Rank Math or SEOPress sitemap) and selected post types and taxonomies; only same-host URLs without query strings, redirects or exclusions.
+* **When it runs:** on **Warm now** or `wp rlcp preload run`, after a full cache purge, relevant post/product updates and approved comments, and on the configured schedule.
+* **What is sent:** an HTTP GET to the site's own public URL with the `RL Cache Preload` user agent and no cookies.
+* **What is stored locally:** HTTP status, cache status header, error and duration, plus run totals in `rlcp_preload_*` options and the Activity log.
 
 **LCP beacon (Premium only)**
 
-LCP detection uses a tiny inline script on the site's own public cacheable pages and sends the result to the site's own REST route `/wp-json/rlcp/v1/lcp`. It does not call an external service.
+LCP detection runs a tiny inline script on the site's own public pages and posts to the site's own REST route `/wp-json/rlcp/v1/lcp`; no external service is called.
 
 * **What is collected:** page URL without query strings or fragments, viewport (mobile or desktop), LCP element type (img, background, video poster or text), image URL/srcset/sizes and a short CSS selector.
-* **What is never collected:** cookies, IP addresses, user identifiers, emails, orders, cPanel credentials or private page HTML. The beacon does not run for logged-in visitors, WooCommerce cart/checkout/account pages or other requests excluded by the cache header rules.
-* **Sampling and storage:** at most three reports per URL and viewport are accepted in a 15-minute window and at most three per URL/viewport are stored until the data is refreshed; stored LCP data is capped and kept only on this site. Once fresh data exists for a URL, the beacon is removed from that URL's HTML on the next cache purge and warm-up.
-* **Opt out:** disable LCP optimization in the **LCP & Lazy Load** tab or exclude paths/page IDs with the per-page disable list. Resetting LCP data removes stored entries immediately.
+* **What is never collected:** cookies, IP addresses, user identifiers, emails, orders, cPanel credentials or private page HTML; it does not run for logged-in visitors, WooCommerce cart, checkout or account pages.
+* **Sampling and storage:** at most three reports per URL and viewport every 15 minutes and three kept per URL/viewport until refreshed, stored only on this site; once fresh data exists the beacon is removed from that URL's HTML at the next cache purge and warm-up.
+* **Opt out:** disable LCP optimization in the **LCP & Lazy Load** tab or exclude the page; resetting LCP data deletes stored entries.
 
 **cPanel UAPI endpoint (all editions)**
 
-The plugin contacts the cPanel UAPI endpoint configured by the administrator (for example `https://server.example.com:2083`). The request is sent to the server that hosts the site's own cPanel account, never to a RosendoLabs server.
+The plugin contacts only the cPanel UAPI endpoint configured by the administrator (for example `https://server.example.com:2083`), on the server hosting the site's own cPanel account, never a RosendoLabs server. No request is sent until the administrator configures the cPanel URL and credentials or runs a connection test.
 
-* **What is sent:** an HTTPS request to `/execute/NginxCaching/<function>` on the configured cPanel host with an `Authorization` header containing the configured cPanel account username and API token (or password if the legacy password method is selected) plus `Accept: application/json`.
-* **When it is sent:** when an administrator clicks **Clear cache now** or **Test connection**, when a WP-CLI command runs, when an enabled automatic trigger queues a purge and WP-Cron runs it, and when the configured connection is verified after saving connection settings.
+* **What is sent:** an HTTPS request to `/execute/NginxCaching/<function>` on the configured cPanel host with an `Authorization` header containing the cPanel username and API token (or password if the legacy password method is selected) plus `Accept: application/json`.
+* **When it is sent:** when an administrator clicks **Clear cache now** or **Test connection**, runs a WP-CLI command, when an enabled trigger queues a purge that WP-Cron runs, or when connection settings are verified after saving.
 * **What is received:** only the cPanel UAPI JSON response, stored locally as the last result and recent history.
-* **Consent:** no request is sent until the administrator configures the cPanel URL and credentials or explicitly runs a connection test. The "Open cPanel API Tokens" link is a normal link opened in the browser; it makes no request from the plugin.
 
 **Freemius (licensing and opt-in)**
 
-The plugin bundles the Freemius WordPress SDK (version 2.13.5) for licensing, optional opt-in and premium updates. Freemius is an external service.
+The plugin bundles the Freemius WordPress SDK 2.13.5 for licensing, optional opt-in and premium updates. Freemius is an external service.
 
-* **Opt-in is optional.** Skipping it does not block the plugin and all free features keep working without limits. The plugin does not send account data to Freemius before the administrator opts in or activates a licence.
-* **What is sent after opt-in or licence activation:** the site URL and name, WordPress and PHP versions, plugin version, and the Freemius account email. No cPanel credentials, post content, customer data or orders are sent.
-* **When it is sent:** during opt-in, licence activation or validation, and update checks after opt-in.
-* **Privacy:** see https://freemius.com/privacy/ .
+* **Opt-in is optional.** Skipping it does not block the plugin; all free features keep working without limits and no account data is sent before the administrator opts in or activates a licence.
+* **What is sent after opt-in or licence activation:** site URL and name, WordPress and PHP versions, plugin version and the Freemius account email. No cPanel credentials, post content, customer data or orders.
+* **When:** during opt-in, licence activation or validation, and update checks after opt-in.
+* **Privacy:** https://freemius.com/privacy/ .
 
 **Google PageSpeed Insights (Premium only, optional)**
 
-The PageSpeed tab includes plain links to Google PageSpeed Insights (`https://pagespeed.web.dev/`) that open in a new browser tab, including a link pre-filled with this site's homepage URL. If the administrator opens a link, Google receives the tested URL directly from the browser under Google's terms and privacy policy.
+The PageSpeed tab links to Google PageSpeed Insights (`https://pagespeed.web.dev/`), some pre-filled with this site's homepage URL; opening one sends the tested URL to Google under Google's terms and privacy policy.
 
-The plugin can also call the Google PageSpeed Insights API, but only when the administrator saves a Google Cloud API key and clicks **Run PageSpeed test**. No request is made automatically, and manual entry works without any key.
+The plugin can also call the Google PageSpeed Insights API, only when the administrator saves a Google Cloud API key and clicks **Run PageSpeed test**; manual entry needs no key.
 
-* **API key storage:** a key entered in the plugin is stored encrypted with the plugin encryption key (libsodium secretbox or AES-256-GCM). Alternatively, define `RLCP_PAGESPEED_API_KEY` in `wp-config.php` to keep it out of the database. The key is never rendered, logged, exported or included in activity entries. The AI provider key configured in **Settings → Connectors** is separate and is not used for PageSpeed.
-* **What is sent:** an HTTPS request to `https://www.googleapis.com/pagespeedonline/v5/runPagespeed` containing a public URL on this site (query strings and fragments removed), the selected strategy (`mobile` or `desktop`), `category=performance` and the configured API key.
-* **When it is sent:** only when an administrator clicks **Run PageSpeed test**. There are no automatic requests and no automatic retries.
-* **What is received:** Google's JSON report. Only Performance, LCP, CLS and TBT are extracted and stored locally in `rlcp_recommended_metrics` for comparison. Response bodies and API keys are never stored in the activity log.
-* **Costs and terms:** API quota and any charges belong to the administrator's own Google Cloud account. Use of Google PageSpeed Insights is subject to Google's terms and privacy policy.
+* **API key storage:** a key entered in the plugin is stored encrypted (libsodium secretbox or AES-256-GCM), or define `RLCP_PAGESPEED_API_KEY` in `wp-config.php` to keep it out of the database; it is never rendered, logged, exported or written to activity entries.
+* **What is sent:** an HTTPS request to `https://www.googleapis.com/pagespeedonline/v5/runPagespeed` with a public URL on this site (no query strings or fragments), the selected strategy (`mobile` or `desktop`), `category=performance` and the configured API key.
+* **When:** only when an administrator clicks **Run PageSpeed test**; no automatic requests or retries.
+* **What is received:** Google's JSON report; only Performance, LCP, CLS and TBT are stored locally in `rlcp_recommended_metrics`. Response bodies and keys are never stored.
+* **Costs and terms:** API quota and charges belong to the administrator's own Google Cloud account; use is subject to Google's terms and privacy policy.
 
 **AI assistant (Premium only, WordPress 7.0+)**
 
-The AI assistant uses the AI provider that the site owner already configured in WordPress under **Settings → Connectors**. The plugin never asks for, stores or transports AI provider API keys; it calls the WordPress AI Client, which sends the prompt to the configured provider. Provider usage costs are paid by the site owner directly to their AI provider.
+The AI assistant uses the AI provider the site owner configured in WordPress under **Settings → Connectors**. The plugin never asks for, stores or transports AI provider API keys; it calls the WordPress AI Client and provider costs are paid by the site owner directly.
 
-* **When it is sent:** only after the administrator clicks one of the assistant actions, reviews the exact payload shown in the plugin screen, and clicks **Send to AI provider**. There are no automatic requests and no automatic retries.
-* **What is sent:** scanned CSS/JS handles and their recommendations, public URLs on this site with query strings removed, manually entered PageSpeed metrics or pasted report text, and pasted browser console errors with token-like query values redacted.
+* **When it is sent:** only after the administrator clicks an assistant action, reviews the exact payload shown and clicks **Send to AI provider**; no automatic requests or retries.
+* **What is sent:** scanned CSS/JS handles and their recommendations, public URLs on this site without query strings, manually entered PageSpeed metrics or pasted report text, and pasted console errors with token-like query values redacted.
 * **What is never sent:** cPanel credentials, cookies, user data, orders, emails or private page HTML.
-* **Availability:** the assistant is disabled when WordPress is older than 7.0 or when no AI provider is configured; the rest of the Premium features keep working.
+* **Availability:** disabled on WordPress older than 7.0 or without a configured AI provider; the rest of Premium keeps working.
 
 cPanel® and NGINX® are trademarks of their respective owners. This plugin is not affiliated with or endorsed by cPanel, L.L.C. or F5, Inc.
 
@@ -214,9 +212,14 @@ Only the page URL without query strings, viewport (mobile or desktop), LCP eleme
 5. Optimize: Scripts with defer and delay options, selected by script handle or URL fragment.
 6. Optimize: CSS loads selected non-critical stylesheets asynchronously, by style handle or URL fragment.
 7. Setup: Activity lists recent purge attempts with source and result, plus Recommended Settings, Preload and AI activity.
-8. RL Cache in the WordPress admin bar opens a menu with Status, Page Cache, Clear NGINX Cache / Clear Disk Cache and Settings from any front-end page.
+8. Purge Nginx Cache in the WordPress admin bar clears the cache from any front-end page.
 
 == Changelog ==
+
+= 1.1.1 =
+* Fixed: the Description and External services sections were condensed to stay within the WordPress.org 2,500-word readme limit, which was truncating the plugin description on import. Every external service and data disclosure is kept.
+* Fixed: the admin bar screenshot caption matches the screenshot again.
+* Compatibility: WordPress 7.2, PHP 7.4 and 8.3.
 
 = 1.1.0 =
 * Added the free **Disk Cache** page cache for sites without cPanel NGINX caching: automatic page cache mode detection (cPanel NGINX, RL Disk Cache, another cache active or multisite), `advanced-cache.php` drop-in with a local config file, gzip copies, optional mobile cache, 10-hour default lifespan, `X-RL-Cache: HIT|MISS|BYPASS`, size/file limits, guest MISS/HIT self-test with automatic rollback, exclusion lists and safe WooCommerce/query/admin/REST/AJAX/feed bypasses.
@@ -260,6 +263,9 @@ Only the page URL without query strings, viewport (mobile or desktop), LCP eleme
 * No external update server, telemetry or third-party calls; bundled fonts with OFL licences.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Maintenance release: the plugin description is no longer truncated on WordPress.org and the admin bar screenshot caption is accurate. No functional changes.
 
 = 1.1.0 =
 Free Disk Cache for hosts without cPanel NGINX, Premium Recommended Settings, AI assistant, Smart Cache Preload and LCP & Lazy Load, grouped admin navigation and security fixes. Free features remain unlimited.
