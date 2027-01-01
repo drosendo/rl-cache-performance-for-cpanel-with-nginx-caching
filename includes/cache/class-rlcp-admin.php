@@ -97,6 +97,7 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 			add_action( 'admin_init', array( $this, 'maybe_handle_form_post' ), 5 );
 			add_action( 'admin_bar_menu', array( $this, 'add_admin_bar_node' ), 100 );
 			add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+			add_action( 'admin_footer', array( $this, 'maybe_render_licence_modal' ) );
 			add_action( 'admin_post_' . self::ACTION_PURGE, array( $this, 'handle_admin_bar_purge' ) );
 			add_action( 'admin_post_' . self::ACTION_EXPORT, array( $this, 'handle_export_settings' ) );
 			add_action( 'admin_post_' . self::ACTION_IMPORT, array( $this, 'handle_import_settings' ) );
@@ -274,6 +275,8 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 				'lcp-lazy'             => 'rlcp-tab-lcp_lazy',
 				'recommended'          => 'rlcp-tab-recommended',
 				'recommended-settings' => 'rlcp-tab-recommended',
+				'licence'              => 'rlcp-tab-licence',
+				'license'              => 'rlcp-tab-licence',
 				'overview'             => 'rlcp-tab-overview',
 				'activity'             => 'rlcp-tab-activity',
 				'transfer'             => 'rlcp-tab-transfer',
@@ -515,9 +518,13 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 							</span>
 						<?php endif; ?>
 					</div>
-					<?php if ( '' !== $upgrade_url ) : ?>
+					<?php $licence = RLCP_License::state(); ?>
+					<?php if ( '' !== $upgrade_url || ! empty( $licence['can_activate'] ) ) : ?>
 						<p class="rlcp-premium-intro__action">
-							<a class="button button-primary rlcp-btn rlcp-btn--primary" href="<?php echo esc_url( $upgrade_url ); ?>"><?php echo esc_html( $label ); ?></a>
+							<?php if ( '' !== $upgrade_url ) : ?>
+								<a class="button button-primary rlcp-btn rlcp-btn--primary" href="<?php echo esc_url( $upgrade_url ); ?>"><?php echo esc_html( $label ); ?></a>
+							<?php endif; ?>
+							<?php $this->render_licence_quick_actions( $licence ); ?>
 						</p>
 					<?php endif; ?>
 				</div>
@@ -546,11 +553,199 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 						<li><strong><?php esc_html_e( 'Preload', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></strong> — <?php esc_html_e( 'keeps the NGINX cache warm from your own sitemap, after purges and on a schedule.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></li>
 						<li><strong><?php esc_html_e( 'LCP & Lazy Load', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></strong> — <?php esc_html_e( 'measures the LCP element on this site, preloads it and lazy-loads below-the-fold media.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></li>
 					</ul>
-					<?php if ( '' !== $upgrade_url ) : ?>
+					<?php $licence = RLCP_License::state(); ?>
+					<?php if ( '' !== $upgrade_url || ! empty( $licence['can_activate'] ) ) : ?>
 						<p class="rlcp-premium-overview-card__action">
-							<a class="button button-primary rlcp-btn rlcp-btn--primary" href="<?php echo esc_url( $upgrade_url ); ?>"><?php echo esc_html( $label ); ?></a>
+							<?php if ( '' !== $upgrade_url ) : ?>
+								<a class="button button-primary rlcp-btn rlcp-btn--primary" href="<?php echo esc_url( $upgrade_url ); ?>"><?php echo esc_html( $label ); ?></a>
+							<?php endif; ?>
+							<?php $this->render_licence_quick_actions( $licence ); ?>
 						</p>
 					<?php endif; ?>
+				</div>
+			</section>
+			<?php
+		}
+
+		/**
+		 * Render the Freemius licence key dialog in the admin footer of this screen.
+		 *
+		 * Freemius prints the activation dialog on the Plugins screen only. The
+		 * Licence screen and the Premium cards open the same dialog from here.
+		 *
+		 * @return void
+		 */
+		public function maybe_render_licence_modal() {
+			if ( ! current_user_can( 'manage_options' ) ) {
+				return;
+			}
+
+			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+			if ( ! $screen || 'toplevel_page_' . self::PAGE_SLUG !== (string) $screen->id ) {
+				return;
+			}
+
+			$licence = RLCP_License::state();
+
+			if ( empty( $licence['can_activate'] ) || ! function_exists( 'rcpfcwnc_fs' ) ) {
+				return;
+			}
+
+			$fs = rcpfcwnc_fs();
+
+			if ( is_object( $fs ) && method_exists( $fs, '_add_license_activation_dialog_box' ) ) {
+				$fs->_add_license_activation_dialog_box();
+			}
+		}
+
+		/**
+		 * Button that opens the Freemius licence key dialog.
+		 *
+		 * @param array  $licence Licence state from RLCP_License::state().
+		 * @param string $label   Button label.
+		 * @param string $style   Button classes.
+		 * @return void
+		 */
+		private function render_licence_trigger( array $licence, $label, $style = 'button rlcp-btn' ) {
+			if ( empty( $licence['can_activate'] ) || '' === $licence['affix'] ) {
+				return;
+			}
+
+			printf(
+				'<button type="button" class="%1$s activate-license-trigger %2$s">%3$s</button>',
+				esc_attr( $style ),
+				esc_attr( $licence['affix'] ),
+				esc_html( $label )
+			);
+		}
+
+		/**
+		 * Licence key button and Licence screen link for the Premium cards.
+		 *
+		 * @param array $licence Licence state from RLCP_License::state().
+		 * @return void
+		 */
+		private function render_licence_quick_actions( array $licence ) {
+			if ( ! empty( $licence['can_activate'] ) ) {
+				$this->render_licence_trigger(
+					$licence,
+					__( 'Enter licence key', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+					'button rlcp-btn rlcp-btn--secondary'
+				);
+			}
+
+			printf(
+				'<a class="rlcp-licence-link" href="#rlcp-tab-licence">%s</a>',
+				esc_html__( 'Licence & account', 'rl-cache-performance-for-cpanel-with-nginx-caching' )
+			);
+		}
+
+		/**
+		 * Render the Licence screen: licence status, key entry and account links.
+		 *
+		 * @return void
+		 */
+		private function render_licence_panel() {
+			$licence = RLCP_License::state();
+
+			if ( empty( $licence['available'] ) ) {
+				?>
+				<section class="rlcp-card rlcp-licence-card" aria-labelledby="rlcp-licence-title">
+					<div class="rlcp-card__head">
+						<h2 class="rlcp-card__title" id="rlcp-licence-title"><?php esc_html_e( 'Licence & account', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></h2>
+					</div>
+					<div class="rlcp-card__body">
+						<p><?php esc_html_e( 'The licensing library did not load on this site, so the licence status cannot be read. Deactivate and activate the plugin again to reload it.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></p>
+					</div>
+				</section>
+				<?php
+				return;
+			}
+
+			if ( $licence['licensed'] && $licence['trial'] ) {
+				$lead = __( 'Premium is running on a trial licence. Enter a paid licence key before the trial ends to keep the Premium screens and updates active.', 'rl-cache-performance-for-cpanel-with-nginx-caching' );
+			} elseif ( $licence['licensed'] ) {
+				$lead = __( 'Premium is active on this site. The licence belongs to the Freemius account connected to this installation.', 'rl-cache-performance-for-cpanel-with-nginx-caching' );
+			} elseif ( $licence['free_build'] ) {
+				$lead = __( 'This is the free version of the plugin. Licence keys are activated in the Premium version: connect your Freemius account to download the Premium package you bought, then enter the key on this site.', 'rl-cache-performance-for-cpanel-with-nginx-caching' );
+			} else {
+				$lead = __( 'No licence is active on this site yet. Enter the licence key from your purchase email to unlock the Premium screens, updates and support.', 'rl-cache-performance-for-cpanel-with-nginx-caching' );
+			}
+			?>
+			<section class="rlcp-card rlcp-licence-card" aria-labelledby="rlcp-licence-title">
+				<div class="rlcp-card__head">
+					<h2 class="rlcp-card__title" id="rlcp-licence-title"><?php esc_html_e( 'Licence & account', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></h2>
+					<span class="rlcp-pill rlcp-pill--<?php echo esc_attr( $licence['tone'] ); ?>"><?php echo esc_html( $licence['status'] ); ?></span>
+				</div>
+				<div class="rlcp-card__body">
+					<p class="rlcp-licence__lead"><?php echo esc_html( $lead ); ?></p>
+
+					<?php if ( '' !== $licence['plan'] || '' !== $licence['expires'] ) : ?>
+						<dl class="rlcp-facts rlcp-licence__facts">
+							<?php if ( '' !== $licence['plan'] ) : ?>
+								<div class="rlcp-facts__row">
+									<dt class="rlcp-facts__label"><?php esc_html_e( 'Plan', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></dt>
+									<dd class="rlcp-facts__value"><?php echo esc_html( $licence['plan'] ); ?></dd>
+								</div>
+							<?php endif; ?>
+							<div class="rlcp-facts__row">
+								<dt class="rlcp-facts__label"><?php esc_html_e( 'Licence expiry', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></dt>
+								<dd class="rlcp-facts__value"><?php echo esc_html( '' !== $licence['expires'] ? $licence['expires'] : __( 'Lifetime licence', 'rl-cache-performance-for-cpanel-with-nginx-caching' ) ); ?></dd>
+							</div>
+						</dl>
+					<?php endif; ?>
+
+					<div class="rlcp-actions rlcp-licence__actions">
+						<?php
+						if ( ! empty( $licence['can_activate'] ) ) {
+							$this->render_licence_trigger(
+								$licence,
+								$licence['licensed']
+									? __( 'Change licence key', 'rl-cache-performance-for-cpanel-with-nginx-caching' )
+									: __( 'Enter licence key', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+								'button button-primary rlcp-btn rlcp-btn--primary'
+							);
+						} elseif ( '' !== $licence['upgrade_url'] ) {
+							printf(
+								'<a class="button button-primary rlcp-btn rlcp-btn--primary" href="%1$s">%2$s</a>',
+								esc_url( $licence['upgrade_url'] ),
+								esc_html( $this->premium_upgrade_label() )
+							);
+						}
+
+						if ( '' !== $licence['account_url'] ) {
+							printf(
+								'<a class="button rlcp-btn" href="%1$s">%2$s</a>',
+								esc_url( $licence['account_url'] ),
+								esc_html__( 'Manage account', 'rl-cache-performance-for-cpanel-with-nginx-caching' )
+							);
+						}
+
+						if ( '' !== $licence['connect_url'] ) {
+							printf(
+								'<a class="button rlcp-btn" href="%1$s">%2$s</a>',
+								esc_url( $licence['connect_url'] ),
+								esc_html__( 'Connect account', 'rl-cache-performance-for-cpanel-with-nginx-caching' )
+							);
+						}
+
+						if ( ! empty( $licence['can_activate'] ) && ! $licence['licensed'] && '' !== $licence['upgrade_url'] ) {
+							printf(
+								'<a class="button rlcp-btn" href="%1$s">%2$s</a>',
+								esc_url( $licence['upgrade_url'] ),
+								esc_html__( 'Buy a licence', 'rl-cache-performance-for-cpanel-with-nginx-caching' )
+							);
+						}
+						?>
+					</div>
+
+					<h3 class="rlcp-licence__subtitle"><?php esc_html_e( 'Where to find your licence key', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></h3>
+					<ul class="rlcp-licence__notes">
+						<li><?php esc_html_e( 'The key is in the purchase email from Freemius and in your Freemius account under Licences.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></li>
+						<li><?php esc_html_e( 'Entering a licence key or connecting an account sends this site address, the WordPress and PHP versions, the plugin version and your Freemius account email to Freemius. No cPanel credentials, page content or order data are sent.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></li>
+						<li><?php esc_html_e( 'Connecting is optional: all free features keep working without a Freemius account.', 'rl-cache-performance-for-cpanel-with-nginx-caching' ); ?></li>
+					</ul>
 				</div>
 			</section>
 			<?php
@@ -1568,6 +1763,11 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 						),
 						array(
 							'type'  => 'tab',
+							'key'   => 'licence',
+							'label' => __( 'Licence', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
+						),
+						array(
+							'type'  => 'tab',
 							'key'   => 'transfer',
 							'label' => __( 'Import / Export', 'rl-cache-performance-for-cpanel-with-nginx-caching' ),
 						),
@@ -1753,6 +1953,10 @@ if ( ! class_exists( 'RLCP_Admin' ) ) {
 									</div>
 								</div>
 							</section>
+						</section>
+
+						<section class="rlcp-tab-panel" id="rlcp-tab-licence" role="tabpanel" aria-labelledby="rlcp-tab-btn-licence" data-rlcp-tab-panel="licence">
+							<?php $this->render_licence_panel(); ?>
 						</section>
 
 						<section class="rlcp-tab-panel" id="rlcp-tab-activity" role="tabpanel" aria-labelledby="rlcp-tab-btn-activity" data-rlcp-tab-panel="activity">

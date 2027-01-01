@@ -4,7 +4,7 @@ Tags: cache, nginx, cpanel, purge, performance
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -60,6 +60,8 @@ The free plugin includes all purge, cache header, defer, delay and async CSS fea
 Nothing in Recommended Settings or these modules changes without an administrator click. No performance score is promised: results depend on your theme, plugins and hosting. The applied profile is tied to an active Premium licence: if it expires, is cancelled or refunded, the plugin reverts to the pre-apply snapshot, keeping manual edits by removing only the handles the profile added. Free features remain unlimited.
 
 Without an active Premium licence, the **Recommended Settings**, **Preload** and **LCP & Lazy Load** items show a short explanation, a static preview and an upgrade link; no fake form fields, banners, notices or nag screens.
+
+The **Setup → Licence** screen always shows the licence state and the way to change it: **Enter licence key** or **Change licence key** opens the licence key dialog, **Manage account** opens your Freemius account, and **Connect account** connects a site whose opt-in was skipped. The free version shows the same screen with the upgrade and account links; licence keys are activated in the Premium version.
 
 **Migrating from cPanel NGINX Cache Manager**
 
@@ -191,6 +193,10 @@ No. Cache purges, automatic purges, cache headers, the Disk Cache page cache, sc
 
 No. The assistant uses the AI provider the site owner configured in WordPress under Settings → Connectors (WordPress 7.0 or newer). The plugin does not ask for or store AI API keys. You see and confirm the exact data sent before every request. Provider usage costs are paid to your AI provider.
 
+= Where do I enter my Premium licence key? =
+
+Install the Premium version of the plugin, open **RL Cache → Setup → Licence** and click **Enter licence key**. Paste the key from your purchase email and confirm; the Premium screens unlock immediately. On the Plugins screen the same dialog is available as **Activate License** / **Change License**. The free version cannot activate a key: connect your Freemius account from the Licence screen to download the Premium version you bought.
+
 = Does Freemius collect data without consent? =
 
 No. Freemius opt-in is optional and skipping it leaves the plugin fully functional. Account data is only sent after the administrator opts in or activates a licence. See the External services section for what is sent and when.
@@ -215,6 +221,13 @@ Only the page URL without query strings, viewport (mobile or desktop), LCP eleme
 8. Purge Nginx Cache in the WordPress admin bar clears the cache from any front-end page.
 
 == Changelog ==
+
+= 1.1.2 =
+* Added **Setup → Licence**: the screen is always visible and shows the licence state (Licence active, Trial active, No active licence or Free version), the plan and expiry date, **Enter licence key** / **Change licence key** (opens the Freemius licence key dialog), **Manage account** and **Connect account**.
+* Fixed: a customer could not find where to enter a Premium licence key, and the Freemius **Account** menu item was missing until the site was connected. The Licence screen links to the account, or offers a nonce-protected connect link when the opt-in was skipped.
+* The free version explains that licence keys are activated in the Premium version and links to the upgrade and account screens; no key field is shown there.
+* The Overview Premium card and the Premium panels now link to the Licence screen and offer licence key entry.
+* Compatibility: WordPress 7.2, PHP 7.4 and 8.3.
 
 = 1.1.1 =
 * Fixed: the Description and External services sections were condensed to stay within the WordPress.org 2,500-word readme limit, which was truncating the plugin description on import. Every external service and data disclosure is kept.
@@ -263,6 +276,9 @@ Only the page URL without query strings, viewport (mobile or desktop), LCP eleme
 * No external update server, telemetry or third-party calls; bundled fonts with OFL licences.
 
 == Upgrade Notice ==
+
+= 1.1.2 =
+Adds the Licence screen with licence key entry, account link and connect link for sites that skipped the opt-in. No functional changes to caching.
 
 = 1.1.1 =
 Maintenance release: the plugin description is no longer truncated on WordPress.org and the admin bar screenshot caption is accurate. No functional changes.

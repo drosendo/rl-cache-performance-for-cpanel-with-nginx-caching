@@ -3137,3 +3137,57 @@
 .rlcp-sort.is-sorted .rlcp-sort__indicator {
 	opacity: 1;
 }
+
+/* ---------------------------------------------------------------- licence */
+
+.rlcp-licence-card .rlcp-card__body {
+	max-width: 880px;
+}
+
+.rlcp-licence__lead {
+	margin: 0 0 14px;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1.55;
+}
+
+.rlcp-licence__facts {
+	max-width: 420px;
+	margin: 0 0 16px;
+	padding: 12px 14px;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	background: #f6f7f7;
+}
+
+.rlcp-licence__actions {
+	margin: 0 0 18px;
+}
+
+.rlcp-licence__subtitle {
+	margin: 0 0 8px;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.rlcp-licence__notes {
+	margin: 0 0 0 18px;
+	list-style: disc;
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+.rlcp-licence-link {
+	display: inline-flex;
+	align-items: center;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.rlcp-premium-intro__action,
+.rlcp-premium-overview-card__action {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
